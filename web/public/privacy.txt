@@ -1,0 +1,40 @@
+CrypChat 1.0 • Private Wi-Fi beta
+Privacy and data
+
+Use test conversations only. There is no central account database. Ask the person who invited you to identify the Wi-Fi host and confirm its certificate before pairing. Share feedback privately with that person. Never send a password, backup code, key file, backup, chat text or invitation in a report.
+
+Optional hosted test
+
+For a hosted trial, confirm the exact site with the operator. Only use a relay pass they issued for your device. The app keeps the pass in memory until lock. The Cloudflare edge checks your pass and sees your network address, temporary inbox credentials, timing and encrypted packets. The private tunnel delivers requests to the operator’s relay. Both providers handle metadata. The operator can remove a pass for future requests. This cannot erase delivered messages. Whoever controls the hosted website can change the code that handles your secrets. Use test data only.
+
+Camera and contact exchange
+
+QR scanning uses your camera only when requested. Camera frames are processed on this device. Android NFC offers invitations during an explicit foreground exchange. Show codes only to someone you trust. Verify the host and contact before connecting. Revoking a pairing clears its pending messages on an updated host. It cannot remove other copies or revoke portable logins.
+
+What stays on this device
+
+Your device uses the drawing and fresh randomness to create a login secret. The app does not upload your drawing, password, login file or readable history to the relay. CrypChat 1.0 requires your login key file and password, even on a new device. Store them separately. Someone who obtains the file can test password guesses offline. Choose a long, unique password. Only 1.0 files are supported. The browser stores encrypted history for the current site. Android keeps encrypted history in app-private storage with an additional Keystore layer.
+
+What others can see
+
+Your display name and public pairing information appear in invitations. Open tabs at the same site in the same browser can discover each other. Your contact can read messages and see typing and delivery signals. Compare both contact fingerprints through a different trusted channel. Recipients can keep copies.
+
+The Wi-Fi host handles encrypted packets and sees network addresses, temporary routing identifiers, traffic sizes and timing. Direct packets leave the queue after delivery acknowledgment or become unavailable after five minutes. The host briefly retains retry and rate-limit data. Diagnostic logs can include request times, routes, status codes and request identifiers. Use the independently verified local web client. It runs on your computer and accepts only delivery data from the host. Opening the Wi-Fi website directly lets its host change the code that handles your password, key and chats.
+
+Private groups
+
+Only share a group invitation in a trusted private channel. It contains the shared encryption secret. Updated hosts also require owner approval of each device. Older hosts allow anyone with a copy to join. Removing a device stops future relay access for that membership. It cannot erase an invitation or old messages. Replace a shared secret by creating a new group. Each member can copy it. Group messages use separate encryption from one-to-one chats. Group signing keys are trusted on first use. The host sees the membership relationship and anonymous identifiers. Closing the host clears pending copies and ends group service. Acknowledgment deletes each recipient’s copy. Until then copies last up to the owner’s chosen limit of 1 hour to 30 days. Inactive membership expires after 1 to 90 days. The owner expiring clears the host group. No setting removes local history automatically.
+
+Use Settings to back up or restore messages with your password and login key. Group history transfers without its live access keys. A private invitation is needed to participate again.
+
+Your choices
+
+Settings → Lock ends the session. Copied text can remain on the system clipboard. Exported files can be copied or synced by your device or file provider. Store them privately. No one can reset a lost password or recover a lost login key for you.
+
+An optional random backup code protects a single export. Keep that code separately. There is no reset. The code is shown during export and required to import that file in Settings. It cannot unlock an account.
+
+Reviewing a link stays on your device. Opening it can share the address with another app and expose your IP address and tracking information in the URL to the site. CrypChat does not fetch previews.
+
+Settings → Delete local profile removes the current profile and its chats on this installation or browser site after you confirm your password and key. Back up first if needed. Repeat on each device. If locked out, clearing this site's browser data or clearing Android app storage removes all local profiles there.
+
+Delete exported keys, backups and cloud copies separately. Removing a local profile does not revoke portable files, erase another person's copy or recall queued messages. The login key and password can still open an empty profile. To remove a single conversation, use Clear all messages in its contact menu.

@@ -1,0 +1,294 @@
+Ecosystem,Dependency,Version,Declared license
+Cargo,aead,0.6.1,MIT OR Apache-2.0
+Cargo,aes,0.9.4,MIT OR Apache-2.0
+Cargo,aes-gcm-siv,0.12.1,MIT OR Apache-2.0
+Cargo,aho-corasick,1.1.5,Unlicense OR MIT
+Cargo,anyhow,1.0.105,MIT OR Apache-2.0
+Cargo,argon2,0.6.0,MIT OR Apache-2.0
+Cargo,assert_matches,1.5.0,MIT/Apache-2.0
+Cargo,async-trait,0.1.92,MIT OR Apache-2.0
+Cargo,base64,0.22.1,MIT OR Apache-2.0
+Cargo,base64ct,1.8.3,Apache-2.0 OR MIT
+Cargo,bit-set,0.8.0,Apache-2.0 OR MIT
+Cargo,bit-vec,0.8.0,Apache-2.0 OR MIT
+Cargo,bitflags,2.13.2,MIT OR Apache-2.0
+Cargo,blake2,0.11.0,MIT OR Apache-2.0
+Cargo,block-buffer,0.10.4,MIT OR Apache-2.0
+Cargo,block-buffer,0.12.3,MIT OR Apache-2.0
+Cargo,block-padding,0.4.2,MIT OR Apache-2.0
+Cargo,bumpalo,3.20.4,MIT OR Apache-2.0
+Cargo,bytes,1.12.2,MIT
+Cargo,cbc,0.2.1,MIT OR Apache-2.0
+Cargo,cc,1.16.0,MIT OR Apache-2.0
+Cargo,cesu8,1.1.0,Apache-2.0/MIT
+Cargo,cfg-if,1.0.5,MIT OR Apache-2.0
+Cargo,chacha20,0.10.2,MIT OR Apache-2.0
+Cargo,cipher,0.5.3,MIT OR Apache-2.0
+Cargo,cmov,0.5.4,Apache-2.0 OR MIT
+Cargo,combine,4.6.10,MIT
+Cargo,const-oid,0.10.3,Apache-2.0 OR MIT
+Cargo,const-str,1.1.0,MIT
+Cargo,cpubits,0.1.1,MIT OR Apache-2.0
+Cargo,cpufeatures,0.2.17,MIT OR Apache-2.0
+Cargo,cpufeatures,0.3.2,MIT OR Apache-2.0
+Cargo,crossbeam-deque,0.8.8,MIT OR Apache-2.0
+Cargo,crossbeam-epoch,0.9.21,MIT OR Apache-2.0
+Cargo,crossbeam-utils,0.8.23,MIT OR Apache-2.0
+Cargo,crypto-common,0.1.7,MIT OR Apache-2.0
+Cargo,crypto-common,0.2.2,MIT OR Apache-2.0
+Cargo,ctr,0.10.1,MIT OR Apache-2.0
+Cargo,ctutils,0.4.9,Apache-2.0 OR MIT
+Cargo,curve25519-dalek,5.1.0,BSD-3-Clause
+Cargo,data-encoding,2.11.1,MIT
+Cargo,data-encoding-macro,0.1.21,MIT
+Cargo,data-encoding-macro-internal,0.1.19,MIT
+Cargo,deranged,0.5.9,MIT OR Apache-2.0
+Cargo,derive-where,1.7.0,MIT OR Apache-2.0
+Cargo,derive_more,2.1.1,MIT
+Cargo,derive_more-impl,2.1.1,MIT
+Cargo,digest,0.10.7,MIT OR Apache-2.0
+Cargo,digest,0.11.3,MIT OR Apache-2.0
+Cargo,displaydoc,0.2.7,MIT OR Apache-2.0
+Cargo,either,1.19.0,MIT OR Apache-2.0
+Cargo,equivalent,1.0.3,Apache-2.0 OR MIT
+Cargo,errno,0.3.15,MIT OR Apache-2.0
+Cargo,fallible-iterator,0.3.0,MIT/Apache-2.0
+Cargo,fallible-streaming-iterator,0.1.9,MIT/Apache-2.0
+Cargo,fancy-regex,0.20.2,MIT
+Cargo,fastrand,2.5.0,Apache-2.0 OR MIT
+Cargo,find-msvc-tools,0.1.18,MIT OR Apache-2.0
+Cargo,fixedbitset,0.5.9,MIT OR Apache-2.0
+Cargo,foldhash,0.1.5,Zlib
+Cargo,futures,0.3.34,MIT OR Apache-2.0
+Cargo,futures-channel,0.3.34,MIT OR Apache-2.0
+Cargo,futures-core,0.3.34,MIT OR Apache-2.0
+Cargo,futures-executor,0.3.34,MIT OR Apache-2.0
+Cargo,futures-io,0.3.34,MIT OR Apache-2.0
+Cargo,futures-macro,0.3.34,MIT OR Apache-2.0
+Cargo,futures-sink,0.3.34,MIT OR Apache-2.0
+Cargo,futures-task,0.3.34,MIT OR Apache-2.0
+Cargo,futures-util,0.3.34,MIT OR Apache-2.0
+Cargo,generic-array,0.14.7,MIT
+Cargo,getrandom,0.3.4,MIT OR Apache-2.0
+Cargo,getrandom,0.4.4,MIT OR Apache-2.0
+Cargo,ghash,0.6.0,Apache-2.0 OR MIT
+Cargo,hashbrown,0.15.5,MIT OR Apache-2.0
+Cargo,hashbrown,0.17.2,MIT OR Apache-2.0
+Cargo,hax-lib,0.5.1,Apache-2.0
+Cargo,hax-lib-macros,0.5.1,Apache-2.0
+Cargo,heck,0.5.0,MIT OR Apache-2.0
+Cargo,hex,0.4.3,MIT OR Apache-2.0
+Cargo,hkdf,0.13.0,MIT OR Apache-2.0
+Cargo,hmac,0.13.0,MIT OR Apache-2.0
+Cargo,hpke-rs,0.8.3,MPL-2.0
+Cargo,hpke-rs-crypto,0.8.1,MPL-2.0
+Cargo,http,1.6.0,MIT OR Apache-2.0
+Cargo,hybrid-array,0.4.16,MIT OR Apache-2.0
+Cargo,indexmap,2.15.0,Apache-2.0 OR MIT
+Cargo,inout,0.2.6,MIT OR Apache-2.0
+Cargo,itertools,0.15.0,MIT OR Apache-2.0
+Cargo,itoa,1.0.19,MIT OR Apache-2.0
+Cargo,jni,0.21.1,MIT/Apache-2.0
+Cargo,jni-sys,0.3.1,MIT OR Apache-2.0
+Cargo,jni-sys,0.4.1,MIT OR Apache-2.0
+Cargo,jni-sys-macros,0.4.1,MIT OR Apache-2.0
+Cargo,js-sys,0.3.108,MIT OR Apache-2.0
+Cargo,keccak,0.1.6,Apache-2.0 OR MIT
+Cargo,lazy_static,1.5.1,MIT OR Apache-2.0
+Cargo,libc,0.2.192,MIT OR Apache-2.0
+Cargo,libcrux-hacl-rs,0.0.8,Apache-2.0
+Cargo,libcrux-hmac,0.0.11,Apache-2.0
+Cargo,libcrux-intrinsics,0.0.11,Apache-2.0
+Cargo,libcrux-macros,0.0.5,Apache-2.0
+Cargo,libcrux-ml-kem,0.0.13,Apache-2.0
+Cargo,libcrux-platform,0.0.5,Apache-2.0
+Cargo,libcrux-secrets,0.0.9,Apache-2.0
+Cargo,libcrux-sha2,0.0.11,Apache-2.0
+Cargo,libcrux-sha3,0.0.13,Apache-2.0
+Cargo,libcrux-traits,0.0.11,Apache-2.0
+Cargo,libsignal-core,0.1.0,AGPL-3.0-only
+Cargo,libsignal-debug,0.1.0,AGPL-3.0-only
+Cargo,libsignal-protocol,0.1.0,AGPL-3.0-only
+Cargo,libsqlite3-sys,0.41.0,MIT
+Cargo,linux-raw-sys,0.12.1,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+Cargo,log,0.4.35,MIT OR Apache-2.0
+Cargo,memchr,2.8.4,Unlicense OR MIT
+Cargo,multimap,0.10.1,MIT OR Apache-2.0
+Cargo,num-conv,0.2.2,MIT OR Apache-2.0
+Cargo,num_enum,0.7.6,BSD-3-Clause OR MIT OR Apache-2.0
+Cargo,num_enum_derive,0.7.6,BSD-3-Clause OR MIT OR Apache-2.0
+Cargo,once_cell,1.21.4,MIT OR Apache-2.0
+Cargo,password-hash,0.6.1,MIT OR Apache-2.0
+Cargo,percent-encoding,2.3.2,MIT OR Apache-2.0
+Cargo,petgraph,0.8.3,MIT OR Apache-2.0
+Cargo,phc,0.6.1,Apache-2.0 OR MIT
+Cargo,pin-project-lite,0.2.19,Apache-2.0 OR MIT
+Cargo,pkg-config,0.3.34,MIT OR Apache-2.0
+Cargo,polyval,0.7.3,Apache-2.0 OR MIT
+Cargo,powerfmt,0.2.1,MIT OR Apache-2.0
+Cargo,ppv-lite86,0.2.21,MIT OR Apache-2.0
+Cargo,prettyplease,0.3.0,MIT OR Apache-2.0
+Cargo,proc-macro-crate,3.5.0,MIT OR Apache-2.0
+Cargo,proc-macro2,1.0.107,MIT OR Apache-2.0
+Cargo,prost,0.14.6,Apache-2.0
+Cargo,prost-build,0.14.6,Apache-2.0
+Cargo,prost-derive,0.14.6,Apache-2.0
+Cargo,prost-types,0.14.6,Apache-2.0
+Cargo,quote,1.0.47,MIT OR Apache-2.0
+Cargo,rand,0.10.5,MIT OR Apache-2.0
+Cargo,rand,0.9.5,MIT OR Apache-2.0
+Cargo,rand_chacha,0.9.0,MIT OR Apache-2.0
+Cargo,rand_core,0.10.1,MIT OR Apache-2.0
+Cargo,rand_core,0.9.5,MIT OR Apache-2.0
+Cargo,rayon,1.12.0,MIT OR Apache-2.0
+Cargo,rayon-core,1.13.0,MIT OR Apache-2.0
+Cargo,regex,1.13.2,MIT OR Apache-2.0
+Cargo,regex-automata,0.4.19,MIT OR Apache-2.0
+Cargo,regex-syntax,0.8.12,MIT OR Apache-2.0
+Cargo,rusqlite,0.44.0,MIT
+Cargo,rustc_version,0.4.1,MIT OR Apache-2.0
+Cargo,rustix,1.1.7,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+Cargo,rustversion,1.0.23,MIT OR Apache-2.0
+Cargo,same-file,1.0.6,Unlicense/MIT
+Cargo,semver,1.0.28,MIT OR Apache-2.0
+Cargo,serde,1.0.230,MIT OR Apache-2.0
+Cargo,serde_core,1.0.230,MIT OR Apache-2.0
+Cargo,serde_derive,1.0.230,MIT OR Apache-2.0
+Cargo,serde_json,1.0.157,MIT OR Apache-2.0
+Cargo,sha1,0.11.0,MIT OR Apache-2.0
+Cargo,sha2,0.11.3,MIT OR Apache-2.0
+Cargo,sha3,0.10.9,MIT OR Apache-2.0
+Cargo,shlex,2.0.1,MIT OR Apache-2.0
+Cargo,signal-crypto,0.1.0,AGPL-3.0-only
+Cargo,slab,0.4.12,MIT
+Cargo,smallvec,1.16.7,MIT OR Apache-2.0
+Cargo,sorted-vec,0.8.11,Apache-2.0
+Cargo,spqr,1.7.1,AGPL-3.0-only
+Cargo,subtle,2.6.1,BSD-3-Clause
+Cargo,syn,2.0.119,MIT OR Apache-2.0
+Cargo,syn,3.0.10,MIT OR Apache-2.0
+Cargo,tempfile,3.27.0,MIT OR Apache-2.0
+Cargo,thiserror,1.0.69,MIT OR Apache-2.0
+Cargo,thiserror,2.0.24,MIT OR Apache-2.0
+Cargo,thiserror-impl,1.0.69,MIT OR Apache-2.0
+Cargo,thiserror-impl,2.0.24,MIT OR Apache-2.0
+Cargo,time,0.3.55,MIT OR Apache-2.0
+Cargo,time-core,0.1.9,MIT OR Apache-2.0
+Cargo,toml_datetime,1.1.3+spec-1.1.0,MIT OR Apache-2.0
+Cargo,toml_edit,0.25.22+spec-1.1.0,MIT OR Apache-2.0
+Cargo,toml_parser,1.1.7+spec-1.1.0,MIT OR Apache-2.0
+Cargo,typenum,1.20.1,MIT OR Apache-2.0
+Cargo,unicode-ident,1.0.27,(MIT OR Apache-2.0) AND Unicode-3.0
+Cargo,universal-hash,0.6.1,MIT OR Apache-2.0
+Cargo,uuid,1.30.0,Apache-2.0 OR MIT
+Cargo,vcpkg,0.2.15,MIT/Apache-2.0
+Cargo,version_check,0.9.5,MIT/Apache-2.0
+Cargo,walkdir,2.5.1,Unlicense/MIT
+Cargo,wasm-bindgen,0.2.131,MIT OR Apache-2.0
+Cargo,wasm-bindgen-macro,0.2.131,MIT OR Apache-2.0
+Cargo,wasm-bindgen-macro-support,0.2.131,MIT OR Apache-2.0
+Cargo,wasm-bindgen-shared,0.2.131,MIT OR Apache-2.0
+Cargo,web-sys,0.3.108,MIT OR Apache-2.0
+Cargo,winnow,1.0.5,MIT
+Cargo,x25519-dalek,3.0.0,BSD-3-Clause
+Cargo,zerocopy,0.8.66,BSD-2-Clause OR Apache-2.0 OR MIT
+Cargo,zerocopy-derive,0.8.66,BSD-2-Clause OR Apache-2.0 OR MIT
+Cargo,zeroize,1.9.2,Apache-2.0 OR MIT
+Cargo,zeroize_derive,1.5.0,Apache-2.0 OR MIT
+Cargo,zmij,1.0.23,MIT
+Cargo,zxcvbn,3.1.2,MIT
+Maven,androidx.activity:activity,1.11.0,"The Apache Software License, Version 2.0"
+Maven,androidx.activity:activity-compose,1.11.0,"The Apache Software License, Version 2.0"
+Maven,androidx.activity:activity-ktx,1.11.0,"The Apache Software License, Version 2.0"
+Maven,androidx.annotation:annotation,1.9.1,"The Apache Software License, Version 2.0"
+Maven,androidx.annotation:annotation-experimental,1.4.1,"The Apache Software License, Version 2.0"
+Maven,androidx.annotation:annotation-jvm,1.9.1,"The Apache Software License, Version 2.0"
+Maven,androidx.arch.core:core-common,2.2.0,"The Apache Software License, Version 2.0"
+Maven,androidx.arch.core:core-runtime,2.2.0,"The Apache Software License, Version 2.0"
+Maven,androidx.autofill:autofill,1.0.0,"The Apache Software License, Version 2.0"
+Maven,androidx.collection:collection,1.5.0,"The Apache Software License, Version 2.0"
+Maven,androidx.collection:collection-jvm,1.5.0,"The Apache Software License, Version 2.0"
+Maven,androidx.collection:collection-ktx,1.5.0,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.animation:animation,1.8.1,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.animation:animation-android,1.8.1,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.animation:animation-core,1.8.1,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.animation:animation-core-android,1.8.1,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.foundation:foundation,1.8.1,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.foundation:foundation-android,1.8.1,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.foundation:foundation-layout,1.8.1,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.foundation:foundation-layout-android,1.8.1,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.material3:material3,1.4.0,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.material3:material3-android,1.4.0,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.material:material-ripple,1.8.1,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.material:material-ripple-android,1.8.1,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.runtime:runtime,1.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.runtime:runtime-android,1.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.runtime:runtime-annotation,1.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.runtime:runtime-annotation-android,1.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.runtime:runtime-saveable,1.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.runtime:runtime-saveable-android,1.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-android,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-geometry,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-geometry-android,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-graphics,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-graphics-android,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-text,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-text-android,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-unit,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-unit-android,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-util,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.compose.ui:ui-util-android,1.8.2,"The Apache Software License, Version 2.0"
+Maven,androidx.concurrent:concurrent-futures,1.1.0,"The Apache Software License, Version 2.0"
+Maven,androidx.core:core,1.13.1,"The Apache Software License, Version 2.0"
+Maven,androidx.core:core-ktx,1.13.1,"The Apache Software License, Version 2.0"
+Maven,androidx.core:core-viewtree,1.0.0,"The Apache Software License, Version 2.0"
+Maven,androidx.customview:customview-poolingcontainer,1.0.0,"The Apache Software License, Version 2.0"
+Maven,androidx.emoji2:emoji2,1.4.0,"The Apache Software License, Version 2.0"
+Maven,androidx.graphics:graphics-path,1.0.1,"The Apache Software License, Version 2.0"
+Maven,androidx.interpolator:interpolator,1.0.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-common,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-common-java8,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-common-jvm,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-livedata-core,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-process,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-runtime,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-runtime-android,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-runtime-compose,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-runtime-compose-android,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-runtime-ktx,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-runtime-ktx-android,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-viewmodel,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-viewmodel-android,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-viewmodel-ktx,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-viewmodel-savedstate,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.lifecycle:lifecycle-viewmodel-savedstate-android,2.9.0,"The Apache Software License, Version 2.0"
+Maven,androidx.profileinstaller:profileinstaller,1.4.0,"The Apache Software License, Version 2.0"
+Maven,androidx.savedstate:savedstate,1.3.0,"The Apache Software License, Version 2.0"
+Maven,androidx.savedstate:savedstate-android,1.3.0,"The Apache Software License, Version 2.0"
+Maven,androidx.savedstate:savedstate-compose,1.3.0,"The Apache Software License, Version 2.0"
+Maven,androidx.savedstate:savedstate-compose-android,1.3.0,"The Apache Software License, Version 2.0"
+Maven,androidx.savedstate:savedstate-ktx,1.3.0,"The Apache Software License, Version 2.0"
+Maven,androidx.startup:startup-runtime,1.1.1,"The Apache Software License, Version 2.0"
+Maven,androidx.tracing:tracing,1.0.0,"The Apache Software License, Version 2.0"
+Maven,androidx.versionedparcelable:versionedparcelable,1.1.1,"The Apache Software License, Version 2.0"
+Maven,com.google.guava:listenablefuture,1.0,"The Apache Software License, Version 2.0"
+Maven,com.google.zxing:core,3.5.4,"The Apache Software License, Version 2.0"
+Maven,org.jetbrains.kotlin:kotlin-stdlib,2.2.10,"The Apache License, Version 2.0"
+Maven,org.jetbrains.kotlin:kotlin-stdlib-common,2.2.10,"The Apache License, Version 2.0"
+Maven,org.jetbrains.kotlinx:kotlinx-coroutines-android,1.8.1,"The Apache Software License, Version 2.0"
+Maven,org.jetbrains.kotlinx:kotlinx-coroutines-bom,1.8.1,"The Apache Software License, Version 2.0"
+Maven,org.jetbrains.kotlinx:kotlinx-coroutines-core,1.8.1,"The Apache Software License, Version 2.0"
+Maven,org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm,1.8.1,"The Apache Software License, Version 2.0"
+Maven,org.jetbrains.kotlinx:kotlinx-serialization-bom,1.7.3,"The Apache Software License, Version 2.0"
+Maven,org.jetbrains.kotlinx:kotlinx-serialization-core,1.7.3,"The Apache Software License, Version 2.0"
+Maven,org.jetbrains.kotlinx:kotlinx-serialization-core-jvm,1.7.3,"The Apache Software License, Version 2.0"
+Maven,org.jetbrains:annotations,23.0.0,"The Apache Software License, Version 2.0"
+Maven,org.jspecify:jspecify,1.0.0,"The Apache License, Version 2.0"
+npm,@types/react,19.3.4,MIT
+npm,csstype,3.2.4,MIT
+npm,lucide-react,1.96.0,ISC
+npm,qr,0.7.3,(MIT OR Apache-2.0)
+npm,react,19.3.1,MIT
+npm,react-dom,19.3.1,MIT
+npm,scheduler,0.28.0,MIT

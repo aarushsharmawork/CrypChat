@@ -1,0 +1,42 @@
+# Local workspace and publication staging
+/logs/
+/ai_agent_rulebook/
+/github upload/
+.DS_Store
+.idea/
+.gradle/
+local.properties
+
+# Credentials, signing material and private exports
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.log
+*.sqlite*
+*.db
+*.dump
+*.backup
+*.ccbackup
+*.vault
+*.code
+*.tfstate*
+*.tfplan
+.terraform/
+
+# Reproducible build outputs
+node_modules/
+target/
+dist/
+build/
+coverage/
+/web/src/generated/
+/web/test-results/
+/web/playwright-report/
+.kotlin/
+.kotlin-sessions/
+.cxx/

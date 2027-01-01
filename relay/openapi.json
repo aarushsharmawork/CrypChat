@@ -1,0 +1,528 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CrypChat 1.0 private relay",
+    "version": "1.0.0",
+    "description": "LAN mode enforces origin and subnet. Hosted testing requires the provisioned device pass on every exchange as well as the inbox bearer. Probes are LAN-host-only. There is no account directory."
+  },
+  "security": [
+    {
+      "Device": []
+    }
+  ],
+  "paths": {
+    "/v1/access": {
+      "post": {
+        "summary": "Hosted test only. Check a relay pass without opening an inbox",
+        "security": [{"RelayPass": []}],
+        "parameters": [{"in": "header", "name": "Origin", "required": true, "schema": {"type": "string", "format": "uri"}}],
+        "responses": {
+          "204": {"description": "Pass currently accepted at the edge"},
+          "400": {"description": "Request must have no body"},
+          "401": {"description": "Missing or malformed pass"},
+          "403": {"description": "Wrong origin or unknown pass"},
+          "405": {"description": "POST required"},
+          "429": {"description": "Rate limited"},
+          "503": {"description": "Relay access unavailable"}
+        }
+      }
+    },
+    "/v1/exchange": {
+      "post": {
+        "summary": "Exchange packets for one temporary device",
+        "security": [{"Device": [], "RelayPass": []}, {"Device": []}],
+        "description": "Same-origin HTTPS JSON only. Open associates one peer with the SHA-256 address of the bearer text. Send requires a reciprocal pair. Next yields at most one pending packet for this owner. Ack removes that packet after local commit for history events or authenticated handling for transient typing signals. Duplicate ACKs succeed without a removed flag. Retries of identical sends are deduplicated for five minutes after acknowledgment. Room registers an invitation capability, admin address and scoped alias digest. The owner creates it first and fixes TTL and inactivity seconds. Send fans out ccg1 ciphertext to other members. Ack removes only the caller’s copy.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current pair readiness with optional next packet or deletion confirmation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired device capability",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin, host or peer not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Wrong method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Device already paired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 33500 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or queue limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Queue unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Host-only gateway liveness",
+        "responses": {
+          "200": {
+            "description": "Probe succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired device capability",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin, host or peer not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Wrong method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Device already paired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 33500 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or queue limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Queue unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "summary": "Host-only gateway and queue readiness",
+        "responses": {
+          "200": {
+            "description": "Probe succeeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed or unknown input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired device capability",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin, host or peer not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Wrong method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Device already paired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 33500 bytes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or queue limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Queue unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "RelayPass": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CrypChat-Device",
+        "description": "Mandatory only for hosted testing. Use the 64-character lowercase hex key from the site-bound pass."
+      },
+      "Device": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "32 random bytes as 64 lowercase hexadecimal characters"
+      }
+    },
+    "schemas": {
+      "Command": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "open"
+              },
+              "peer": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "op",
+              "peer"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "send"
+              },
+              "packet": {
+                "type": "string",
+                "pattern": "^cc[pmg]1\\.[A-Za-z0-9_-]+$",
+                "minLength": 64,
+                "maxLength": 32768
+              }
+            },
+            "required": [
+              "op",
+              "packet"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "next"
+              }
+            },
+            "required": [
+              "op"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "const": "ack"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "op",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "room"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "admin": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "alias": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "ttl": {
+                "type": "integer",
+                "enum": [
+                  3600,
+                  86400,
+                  604800,
+                  1296000,
+                  2592000
+                ]
+              },
+              "idle": {
+                "type": "integer",
+                "enum": [
+                  86400,
+                  604800,
+                  1296000,
+                  2592000,
+                  7776000
+                ]
+              }
+            },
+            "required": [
+              "op",
+              "room",
+              "admin",
+              "alias",
+              "ttl",
+              "idle"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          },
+          "removed": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "packet": {
+            "type": "string",
+            "pattern": "^cc[pmg]1\\.[A-Za-z0-9_-]+$",
+            "minLength": 64,
+            "maxLength": 32768
+          }
+        },
+        "required": [
+          "ready"
+        ],
+        "additionalProperties": false
+      },
+      "Failure": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "correlation": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "error",
+          "correlation"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
