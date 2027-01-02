@@ -1,4 +1,5 @@
-// Static assets bypass this handler. Only the exact exchange endpoint can reach the tunnel.
+// Static assets bypass this handler. Only the exact exchange endpoint can reach the private object.
+export { Inbox } from "./relay.mjs";
 const hex = /^[a-f0-9]{64}$/;
 const maxBytes = 33500;
 function reject(status) {
@@ -39,8 +40,7 @@ export default {
       return reject(403);
     try {
       const ip = headers.get("CF-Connecting-IP");
-      if (!ip || !env.RELAY || !hex.test(env.GATEWAY_KEY) || !env.DEVICE_HASHES)
-        return reject(503);
+      if (!ip || !env.RELAY || !env.DEVICE_HASHES) return reject(503);
       if (!(await env.IP_LIMIT.limit({ key: ip })).success) return reject(429);
       const key = headers.get("X-CrypChat-Device");
       const auth = headers.get("Authorization");
@@ -51,7 +51,7 @@ export default {
       if (!(await env.DEVICE_LIMIT.limit({ key: id })).success)
         return reject(429);
       if (check)
-        return request.body
+        return Number(headers.get("Content-Length")) > 0
           ? reject(400)
           : new Response(null, {
               status: 204,
@@ -67,19 +67,12 @@ export default {
       if (length > maxBytes) return reject(413);
       const body = await request.arrayBuffer();
       if (body.byteLength !== length) return reject(400);
-      // VPC binds host and port. Never forward a caller URL, cookies or device key.
-      const upstream = await env.RELAY.fetch(
-        new Request("http://relay.internal/v1/exchange", {
+      const stub = env.RELAY.get(env.RELAY.idFromName("beta"));
+      const upstream = await stub.fetch(
+        new Request("https://relay.internal/exchange", {
           method: "POST",
-          redirect: "manual",
           body,
-          headers: {
-            "Content-Type": "application/json",
-            Origin: env.SITE,
-            Authorization: auth,
-            "X-CrypChat-Gateway": env.GATEWAY_KEY,
-          },
-          signal: AbortSignal.timeout(4000),
+          headers: { "X-Owner": await digest(auth.slice(7)) },
         }),
       );
       if (upstream.status !== 200)

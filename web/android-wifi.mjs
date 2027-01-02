@@ -1,5 +1,5 @@
-// Drive the actual Android activity and Chrome. Only initial invitations and
-// synchronization markers cross ADB. Message delivery must use the LAN API.
+// Drive the actual Android activity and Chrome. ADB transfers invitations, test passes
+// and synchronization markers. Messages must use the selected HTTPS relay.
 import { execFile, execFileSync } from "node:child_process";
 import { promisify } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
@@ -11,21 +11,43 @@ import { chromium, expect } from "@playwright/test";
 
 const serial = process.env.ANDROID_SERIAL;
 assert(/^emulator-\d+$/.test(serial ?? ""));
-const ip = process.env.CRYPCHAT_LAN_IP;
-assert(
-  Object.values(networkInterfaces())
-    .flat()
-    .some((n) => n.address === ip && !n.internal),
-);
-const origin =
-  "https://" + ip + ":" + Number(process.env.CRYPCHAT_LAN_PORT || 8443);
-const client = process.env.CRYPCHAT_LOCAL_CLIENT || origin;
-assert(client === origin || /^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(client));
-const cert = new X509Certificate(readFileSync(process.env.CRYPCHAT_LAN_CERT));
-assert(cert.checkIP(ip));
-const pin = createHash("sha256")
-  .update(cert.publicKey.export({ type: "spki", format: "der" }))
-  .digest("base64");
+const hosted = process.env.CRYPCHAT_TEST_HOSTED === "1";
+const pass = (role) =>
+  readFileSync(
+    new URL("../target/cf-keys/test" + role + "/relay.key", import.meta.url),
+    "utf8",
+  );
+function configuration() {
+  if (hosted) {
+    const client = process.env.CRYPCHAT_SITE;
+    assert(/^https:\/\/crypchat\.[a-z0-9-]+\.workers\.dev$/.test(client));
+    for (const role of ["web", "android"])
+      assert(pass(role).startsWith(client + " "));
+    return { client, args: [], fingerprint: "System HTTPS" };
+  }
+  const ip = process.env.CRYPCHAT_LAN_IP;
+  assert(
+    Object.values(networkInterfaces())
+      .flat()
+      .some((n) => n.address === ip && !n.internal),
+  );
+  const origin =
+    "https://" + ip + ":" + Number(process.env.CRYPCHAT_LAN_PORT || 8443);
+  const client = process.env.CRYPCHAT_LOCAL_CLIENT || origin;
+  assert(client === origin || /^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(client));
+  const cert = new X509Certificate(readFileSync(process.env.CRYPCHAT_LAN_CERT));
+  assert(cert.checkIP(ip));
+  const pin = createHash("sha256")
+    .update(cert.publicKey.export({ type: "spki", format: "der" }))
+    .digest("base64");
+  return {
+    client,
+    args:
+      client === origin ? ["--ignore-certificate-errors-spki-list=" + pin] : [],
+    fingerprint: cert.fingerprint256.toLowerCase().replaceAll(":", ""),
+  };
+}
+const { client, args, fingerprint } = configuration();
 const adb = ["-s", serial];
 const app = ["run-as", "chat.cryp.app"];
 function write(name, data = "ok") {
@@ -66,8 +88,7 @@ async function wait(name) {
 }
 const browser = await chromium.launch({
   channel: "chrome",
-  args:
-    client === origin ? ["--ignore-certificate-errors-spki-list=" + pin] : [],
+  args,
 });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
@@ -100,7 +121,20 @@ try {
   const key = await (await download).path();
   await page.getByLabel("Login key file").setInputFiles(key);
 
-  await page.getByText("Pair over Wi-Fi", { exact: true }).click();
+  if (hosted) {
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: /Private relay/ }).click();
+    await page.getByLabel("Relay pass").fill(pass("web"));
+    await page.getByText("Check access").click();
+    await expect(page.getByText(/Access granted/)).toBeVisible();
+    await page.getByLabel("Close settings").click();
+    write("relayPass", pass("android"));
+  }
+  await page
+    .getByText(hosted ? "Pair over the private relay" : "Pair over Wi-Fi", {
+      exact: true,
+    })
+    .click();
   await page.getByRole("button", { name: "Copy Wi-Fi invitation" }).click();
   write("invite", await page.getByLabel("Copy Wi-Fi invitation").inputValue());
   const run = promisify(execFile)(
@@ -116,16 +150,17 @@ try {
       "true",
       "chat.cryp.app.test/chat.cryp.app.InteropRunner",
     ],
-    { timeout: 110000 },
+    { timeout: hosted ? 200000 : 110000 },
   ).then(
     ({ stdout }) => {
       status = /wifi=([\w-]+)/.exec(stdout)?.[1] ?? "no-result";
+      if (hosted) console.log("Emulator result", status);
       return status;
     },
     () => (status = "instrumentation-timeout"),
   );
   const reply = JSON.parse(await wait("reply"));
-  assert(reply.cert === cert.fingerprint256.toLowerCase().replaceAll(":", ""));
+  assert(reply.cert === fingerprint);
   await page.getByLabel("Their Wi-Fi invitation").fill(reply.code);
   await page.getByText("Check Wi-Fi invitation").click();
   await expect(page.locator(".contactName")).toContainText("@wifi_");
@@ -209,10 +244,10 @@ try {
     assert(roomStatus.includes("Awaiting owner approval"));
   write(
     "request",
-    roomStatus.includes("Awaiting") ? roomStatus.slice(-16) : "legacy",
+    roomStatus.includes("Awaiting") ? roomStatus.trim().slice(-16) : "legacy",
   );
   await expect(page.locator(".roomStatus")).toContainText("Connected", {
-    timeout: 12000,
+    timeout: hosted ? 26000 : 12000,
   });
   await page
     .getByLabel("Group message")
@@ -221,10 +256,10 @@ try {
   await expect(page.locator(".groupLine")).toHaveCount(1);
   await expect(
     page.getByText("Saved on this device · Waiting to send"),
-  ).toBeHidden({ timeout: 10000 });
+  ).toBeHidden({ timeout: hosted ? 20000 : 10000 });
   write("groupSent");
   await expect(page.locator(".groupLine .waterFill")).toHaveText("🔥", {
-    timeout: 14000,
+    timeout: hosted ? 26000 : 14000,
   });
   write("reactionSeen");
   console.log("Android sent single-tap direct and group reactions to Chrome.");
@@ -232,9 +267,7 @@ try {
   console.log(
     "Android long press, secondary click, contact verification, live rename and backup restore passed.",
   );
-  console.log(
-    "Two-way Wi-Fi typing appeared and cleared without adding messages.",
-  );
+  console.log("Two-way typing appeared and cleared without adding messages.");
   console.log(
     "Android to Chrome deleted on delivery, seen on open, encrypted receipts restored after lock.",
   );

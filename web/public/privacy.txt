@@ -5,7 +5,7 @@ Use test conversations only. There is no central account database. Ask the perso
 
 Optional hosted test
 
-For a hosted trial, confirm the exact site with the operator. Only use a relay pass they issued for your device. The app keeps the pass in memory until lock. The Cloudflare edge checks your pass and sees your network address, temporary inbox credentials, timing and encrypted packets. The private tunnel delivers requests to the operator’s relay. Both providers handle metadata. The operator can remove a pass for future requests. This cannot erase delivered messages. Whoever controls the hosted website can change the code that handles your secrets. Use test data only.
+For a hosted trial, confirm the exact site with the operator. Only use a relay pass they issued for your device. The app keeps the pass in memory until lock. The Cloudflare edge checks your pass and sees your network address, temporary inbox credentials, timing and encrypted packets. Cloudflare also runs the relay. Pending encrypted packets are held in memory and can disappear on restart. Routing identifiers, group permissions and revocations use Cloudflare storage. The operator can remove a pass for future requests. This cannot erase delivered messages. Whoever controls the hosted website can change the code that handles your secrets. Use test data only.
 
 Camera and contact exchange
 
@@ -23,7 +23,7 @@ The Wi-Fi host handles encrypted packets and sees network addresses, temporary r
 
 Private groups
 
-Only share a group invitation in a trusted private channel. It contains the shared encryption secret. Updated hosts also require owner approval of each device. Older hosts allow anyone with a copy to join. Removing a device stops future relay access for that membership. It cannot erase an invitation or old messages. Replace a shared secret by creating a new group. Each member can copy it. Group messages use separate encryption from one-to-one chats. Group signing keys are trusted on first use. The host sees the membership relationship and anonymous identifiers. Closing the host clears pending copies and ends group service. Acknowledgment deletes each recipient’s copy. Until then copies last up to the owner’s chosen limit of 1 hour to 30 days. Inactive membership expires after 1 to 90 days. The owner expiring clears the host group. No setting removes local history automatically.
+Only share a group invitation in a trusted private channel. It contains the shared encryption secret. Updated hosts also require owner approval of each device. Older hosts allow anyone with a copy to join. Removing a device stops future relay access for that membership. It cannot erase an invitation or old messages. Replace a shared secret by creating a new group. Each member can copy it. Group messages use separate encryption from one-to-one chats. Group signing keys are trusted on first use. The host sees the membership relationship and anonymous identifiers. Closing a Wi-Fi host clears pending copies and ends local group service. Acknowledgment deletes each recipient’s copy. Until then copies last up to the owner’s chosen limit of 1 hour to 30 days. Inactive membership expires after 1 to 90 days. The owner expiring clears the host group. No setting removes local history automatically.
 
 Use Settings to back up or restore messages with your password and login key. Group history transfers without its live access keys. A private invitation is needed to participate again.
 

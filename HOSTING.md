@@ -1,35 +1,39 @@
-# Free hosted test for CrypChat 1.0
+# CrypChat on Cloudflare Free
 
-The private repository contains source only. Pushing a commit does not publish a website. The Wi-Fi beta works independently. Keep hosted testing to synthetic profiles until the [release checks](RELEASE.md) pass.
+This is an invitation-only relay for synthetic beta conversations. The website is public. The browser and Android app use one HTTPS origin. The Wi-Fi mode still works separately.
 
-## Cost and trust
+## Connect a device
 
-Use a [workers.dev address](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) such as `https://crypchat.sample.workers.dev` with your own account subdomain. No domain purchase or inbound internet port is required. The example address is for tests. Browser history is scoped to the exact site. Changing addresses requires signing in again and importing any saved chats in Settings.
+1. Confirm the exact workers.dev address with the operator. Open the website or install the verified Android beta.
+2. Create or unlock a profile. Open Settings → Private relay. Paste the entire line from your own relay.key, including the address. Select Check access. Keep this pass separate from the login key and from the pairing invitation.
+3. Start pairing on the web, exchange invitations with Android and compare fingerprints through a separate trusted channel. Locking clears the pass. Enter it again after unlocking.
 
-Use the [Workers Free plan](https://developers.cloudflare.com/workers/platform/pricing/). Static assets bypass the Worker. Its dynamic request allowance is 100,000 per day across the account. Each idle direct conversation polls about once per 4.5 seconds per device after a brief fast period. Two continuously connected clients would use roughly 38,400 polls per day. Groups, active chats, retries and rejected requests add traffic. Stop inviting devices well before the cap. An attacker can exhaust it. Set usage alerts and keep paid upgrades disabled.
+## Limits and trust
 
-[Workers VPC](https://developers.cloudflare.com/workers-vpc/platform/pricing/) is free during open beta. Check pricing again before use and stop if free access ends. Run the relay on an existing computer or an available [Oracle Always Free VM](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm). Use only eligible capacity and storage. Free instances may be reclaimed. Never fall back to paid resources. An existing host still needs power and connectivity.
+Use only an account on Workers Free with the included workers.dev address, static assets, Worker rate limits and one SQLite-backed Durable Object. Leave paid upgrades, custom domains, extra services, preview URLs and telemetry off. Check [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) and [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/) before deployment. The free request limits are 100,000 per day each for Workers and Durable Objects, with separate duration, CPU and database quotas. Polling and rejected requests consume capacity. On exhaustion expect interruptions until reset. Do not upgrade automatically.
 
-The site serves executable code, including the code that opens your local history. Compromise of the site or a publishing account could expose secrets. Use hardware-backed sign-in for operators and independently verify release artifacts. Cloudflare terminates HTTPS, checks the pass, sees the inbox bearer, timing, network address and encrypted traffic, and can interfere with delivery. The private gateway sees the inbox bearer and ciphertext. Neither receives login files or passwords in the intended flow. Verify contact fingerprints separately. There is no guarantee against an actively compromised client.
+The Worker checks origin, pass digest, rate and size. It forwards a digest of the temporary inbox bearer and the command to a private object. Cloudflare handles network metadata, request credentials and ciphertext. A compromised site publisher could change the web client. Use only test data. There is no independent security audit.
 
-## Prepare a separate test environment
+The object keeps encrypted delivery packets in memory. It removes a recipient's copy on acknowledgment, enforces expiration on access and periodically prunes pending packets. Restart, eviction or deployment can lose undelivered packets. Direct delivery lasts up to five minutes. Group limits come from the invitation. SQLite stores routing identifiers, expiration times, membership approvals and revocations. Expired routes are pruned on subsequent activity. Provider recovery copies of metadata can outlive deletion. Revocations persist across restarts. Capacity is 256 routes, 16 devices per room, 64 queued packets per inbox, 1024 overall and 4096 revocations.
 
-1. Build with `sh scripts/build.sh web` as described in the [README](README.md). Build the native relay on its own host with `cargo build --locked --release -p crypchat-relay`. Use a patched Node runtime with built-in SQLite. Keep OS security updates enabled and review Node, Rust dependencies and the tunnel client separately.
-2. Set `CRYPCHAT_SITE` to the exact HTTPS workers.dev origin without a trailing slash on the build and gateway machines. Use an operator-managed secret store to generate one 32-byte random gateway secret encoded as 64 lowercase hex characters. Mount it as a read-only file named `gateway` in the gateway process's `CREDENTIALS_DIRECTORY`. Supply the same value as the Worker secret `GATEWAY_KEY`. Keep it out of shell arguments, logs, the build folder and app bundles.
-3. Run `node hosting/relay.mjs` as a dedicated unprivileged service. Its HTTP listener binds only to 127.0.0.1 on `CRYPCHAT_PORT` (default 8788). The Rust child uses pipes and in-memory SQLite. Keep inbound firewall ports closed. Do not tunnel the Wi-Fi preview, a developer server or the project tree.
-4. Use a [private VPC Service](https://developers.cloudflare.com/workers-vpc/get-started/) with an outbound tunnel on the same machine. Bind only the HTTP service at 127.0.0.1 and the chosen port. No public tunnel hostname is needed. Keep tunnel credentials separate. Set `CRYPCHAT_VPC_ID` to that service ID for packaging only.
-5. Run `node hosting/prepare.mjs`. This generates a fresh directory inside `target` containing reviewed asset types, response headers, a Worker and its configuration. From that output directory, use Wrangler 4.177.0 with `wrangler deploy --dry-run` to inspect bindings and assets without publishing. Verify the site, service ID, account, free quota and test-only scope before approving any live changes. Do not publish the checkout or all of `target`.
+## Operator workflow
 
-## Device access
+Build with `sh scripts/build.sh web` using the [project instructions](README.md). Sign in with Wrangler and confirm the account and existing resources. Use an unused Worker name for initial setup. For updates, confirm ownership and allow queued messages to drain first.
 
-Run `node hosting/issue.mjs` once per test device with the correct `CRYPCHAT_SITE`. The private output directory contains two owner-readable files. Give the contents of `relay.key` only to the intended tester over an authenticated private channel. Keep it out of QR invitations and issue reports. Store the contents of `device.sha256` in the Worker secret `DEVICE_HASHES` as a comma-separated list of authorized digests without spaces. Keep a private record of which digest to remove for each device. The operator must provision the Worker secrets separately from the build.
+```sh
+export CRYPCHAT_SITE=https://crypchat.YOUR-SUBDOMAIN.workers.dev
+node --test hosting/hosted.test.mjs
+out=$(node hosting/prepare.mjs)
+wrangler deploy --config "$out/wrangler.json" --dry-run
+node hosting/issue.mjs
+```
 
-After profile unlock, open **Settings → Private relay**, paste the complete site-bound pass and choose **Check access**. Repeat on each device. The app clears the pass on lock. The Android app uses system HTTPS for exactly the origin authorized by the pass. LAN invitations continue to require the pinned preview certificate. Exchange invitations and verify fingerprints as usual. The pass is separate from the login key and optional backup code.
+Replace YOUR-SUBDOMAIN with the actual lowercase namespace. Issue one pass per device. Only relay.key goes to the intended holder over a private channel. Keep the complete allowlist as a mode 600 JSON file outside public assets and Git. Its single DEVICE_HASHES property contains comma-separated device.sha256 values without spaces. Never place keys in URLs, logs or the build. Use an absolute file path.
 
-The pass is a transferable bearer credential. Removing its digest blocks subsequent hosted requests using that pass once the change propagates. This does not erase history, invalidate the login key, prevent access via another approved pass, or cancel requests already accepted. See [account revocation design](DEVICE_REVOCATION.md). For a leaked pass, remove it and issue a replacement. For gateway credential compromise, stop ingress, rotate both ends and revalidate.
+```sh
+wrangler deploy --config "$out/wrangler.json" --secrets-file "$PRIVATE_ALLOWLIST"
+```
 
-## Verification and shutdown
+Check normal HTTPS validation, static headers, denied requests, two-way messaging, acknowledgment deletion and group approvals. For emulator tests use disposable passes in target/cf-keys/testweb/relay.key and target/cf-keys/testandroid/relay.key with the debug instrumentation installed on a dedicated emulator. Set ANDROID_SERIAL, CRYPCHAT_SITE, CRYPCHAT_TEST_HOSTED=1 and CRYPCHAT_TEST_MANAGED=1 and run `node web/android-wifi.mjs`. Remove test digests immediately afterward and confirm rejection.
 
-Run `sh scripts/build.sh check` after building. The tests use a local substitute for the private tunnel, a real Rust queue and an intercepted browser origin. Before a hosted trial verify an authorized exchange on physical Android and web, rejection after revocation, header and redirect handling, quota alerts, deletion on acknowledgment, interruption and rollback on the actual free service. Avoid logging request headers, bodies and full URLs. Monitor aggregate errors and rate limits only.
-
-To pause, block access at the Worker and leave the gateway running while deciding how to handle pending delivery. A relay restart discards pending packets and pairing state. Preserve the last reviewed Worker bundle for rollback and check that its pass allowlist remains current. Keep the separate Wi-Fi host unchanged.
+To revoke a pass, deploy the complete remaining list, then check that the removed pass gets HTTP 403. For an emergency pause disable the Worker route. For rollback redeploy the last reviewed compatible code with the current allowlist and preserve the existing object binding and migration history. A pass revocation cannot recall delivered data, erase portable login files or block someone who has another valid pass.

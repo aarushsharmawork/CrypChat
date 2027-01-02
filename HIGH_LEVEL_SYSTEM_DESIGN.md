@@ -12,7 +12,7 @@ An Android 35 ARM64 emulator and WebAssembly exchanged packets in both direction
 
 ### Optional private relay over the internet
 
-The [hosted test path](HOSTING.md) sends the compiled browser app from Cloudflare static assets. Web and Android use the same workers.dev origin. A device pass authorizes the edge request. A different temporary bearer selects the inbox. Only that bearer and the encrypted protocol request travel through a bound VPC Service to a loopback Node gateway, with a separate gateway credential. The Rust relay receives the inbox digest and validated command. Neither the local TLS certificate trust rules nor message encryption change. Removing a pass stops future requests with that pass. It does not identify the owner of an account or revoke login keys across hosts.
+The [hosted test path](HOSTING.md) sends the compiled browser app from Cloudflare static assets. Web and Android use the same workers.dev origin. A device pass authorizes the edge request. A different temporary bearer selects the inbox. The Worker forwards the bearer digest and command to one private Durable Object. SQLite holds only routing, approvals and revocations. Queued ciphertext stays in memory until acknowledgment, expiry or restart. The local Wi-Fi relay continues to use Rust. Neither the local TLS certificate trust rules nor message encryption change. Removing a pass stops future requests with that pass. It does not identify the owner of an account or revoke login keys across hosts.
 
 ### Private group delivery in the Wi-Fi beta
 

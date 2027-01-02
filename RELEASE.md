@@ -1,6 +1,6 @@
 # CrypChat release checklist
 
-The first milestone is a private Wi-Fi trial with synthetic conversations. It uses the host computer and the existing in-memory relay. There is no public deployment, Google Play listing or automatic cloud sync.
+The first milestone is a private Wi-Fi trial with synthetic conversations. It uses the host computer and the existing in-memory relay. The separate hosted beta requires relay passes. There is no Google Play listing or automatic cloud sync.
 
 ## Candidate verification
 
@@ -54,7 +54,7 @@ These are separate from the private trial.
 | Area | Work remaining |
 | --- | --- |
 | Ownership | Confirm publisher identity, support and private security contact, source license, notices, permanent application ID and version policy. |
-| Internet service | The [free test configuration](HOSTING.md) supports device passes, rate limits and a tunnel. Validate those controls on a real host. Review access lifecycle, capacity, provider trust, incident response, retention and deletion before inviting anyone. |
+| Internet service | The [free test configuration](HOSTING.md) supports device passes, rate limits and a private Durable Object. Validate those controls on a real host. Review access lifecycle, capacity, provider trust, incident response, retention and deletion before inviting anyone. |
 | Safety | Independently review the shared core, web distribution and transport. Test physical devices, browser engines, low memory, sleep, updates, backup restoration, lost credentials and network failures. Resolve findings and test rollback. |
 | Web | For a hosted version, verify the domain, HTTPS, headers, privacy and deletion pages and production build provenance. Keep user content out of analytics and server logs. Never publish the checkout or a development server. |
 | Google Play | Run `sh scripts/build.sh release` for an unsigned release APK and AAB in addition to the beta kit. Configure an owner-controlled upload key and Play App Signing separately. Check version code, supported devices, official target API, native compatibility, listing assets, app access, age and content declarations, privacy policy and Data safety. Check whether the account-deletion policy applies to the final profile model. Local removal does not delete a server account. Complete any required testing track. |

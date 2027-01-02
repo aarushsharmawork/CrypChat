@@ -34,7 +34,7 @@ internal class WifiScenario(private val runner: Instrumentation) {
 
     private fun await(name: String, condition: () -> Boolean) {
         stage = name
-        val deadline = SystemClock.elapsedRealtime() + 18000
+        val deadline = SystemClock.elapsedRealtime() + 30000
         while (SystemClock.elapsedRealtime() < deadline) {
             var done = false
             main { done = condition() }
@@ -56,7 +56,7 @@ internal class WifiScenario(private val runner: Instrumentation) {
             }
             return null
         }
-        val deadline=SystemClock.elapsedRealtime()+5000
+        val deadline=SystemClock.elapsedRealtime() + 15000
         while(SystemClock.elapsedRealtime()<deadline){
             val root=runner.uiAutomation.rootInActiveWindow
             if(root?.packageName==context.packageName){
@@ -171,6 +171,15 @@ internal class WifiScenario(private val runner: Instrumentation) {
             val avatar=bounds("Profile settings, W")
             val screen=context.resources.displayMetrics
             check(avatar.centerX()<screen.widthPixels/3 && avatar.centerY()<screen.heightPixels/4)
+            val temporaryPass = fixture("relayPass")
+            val hostedPass = if (temporaryPass.exists()) {
+                stage = "hostedAccess"
+                val value = temporaryPass.readText()
+                check(temporaryPass.delete())
+                value
+            } else null
+            fun authorizeRelay() { hostedPass?.let { kotlinx.coroutines.runBlocking { HostedRelay.authorize(it) } } }
+            authorizeRelay()
             main { model.connect(input) }
             await("invitation") { !model.busy && model.wifi != null }
             main {
@@ -301,6 +310,7 @@ internal class WifiScenario(private val runner: Instrumentation) {
             press("Back")
             press("Close")
             stage="privateGroup"
+            authorizeRelay()
             val group=kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.Main) {
                 model.roomChange(JSONObject().put("op","create").put("host",WifiRelay.parse(input).hostCode)
                     .put("name","Cross platform").put("password",password).put("key_file",loginFile)

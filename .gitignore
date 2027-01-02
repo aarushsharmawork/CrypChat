@@ -40,3 +40,5 @@ coverage/
 .kotlin/
 .kotlin-sessions/
 .cxx/
+
+.wrangler/

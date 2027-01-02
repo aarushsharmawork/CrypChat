@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { once } from "node:events";
+import { DatabaseSync } from "node:sqlite";
 import { randomBytes, createHash } from "node:crypto";
 import test from "node:test";
-import { createRelay } from "./relay.mjs";
+import { Inbox } from "./relay.mjs";
 import worker from "./worker.mjs";
 
 const origin = "https://crypchat.sample.workers.dev";
@@ -12,7 +12,6 @@ const key = secret();
 const limit = { limit: async () => ({ success: true }) };
 const config = {
   SITE: origin,
-  GATEWAY_KEY: secret(),
   DEVICE_HASHES: sha(key),
   IP_LIMIT: limit,
   DEVICE_LIMIT: limit,
@@ -33,7 +32,7 @@ function make(path, token = secret(), data, headers = {}) {
     },
   });
 }
-test("access requires a registered pass and exact site, never contacts the private gateway", async () => {
+test("access requires a registered pass and exact site, never contacts the inbox", async () => {
   let calls = 0;
   const env = {
     ...config,
@@ -50,7 +49,7 @@ test("access requires a registered pass and exact site, never contacts the priva
   assert.equal((await check({ Origin: origin + ".example.org" })).status, 403);
   assert.equal((await check({ "X-CrypChat-Device": "" })).status, 401);
   assert.equal((await check({}, { DEVICE_HASHES: sha(secret()) })).status, 403);
-  assert.equal((await check({}, { GATEWAY_KEY: undefined })).status, 503);
+  assert.equal((await check({}, { RELAY: undefined })).status, 503);
   assert.equal((await check({}, {}, "/ready")).status, 404);
   assert.equal((await check({}, {}, "/v1/exchange?test")).status, 404);
   for (const name of ["IP_LIMIT", "DEVICE_LIMIT"]) {
@@ -86,40 +85,27 @@ test("access requires a registered pass and exact site, never contacts the priva
   );
   assert.equal(calls, 0);
 });
-test("private gateway checks credentials and proxies real Rust open, send, receive, delete and revocation", async (t) => {
-  await assert.rejects(
-    createRelay(origin + ".example.org", config.GATEWAY_KEY),
-  );
-  const server = await createRelay(origin, config.GATEWAY_KEY);
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  t.after(() => server.close());
-  const local = "http://127.0.0.1:" + server.address().port;
-  assert.equal(
-    (await fetch(local + "/v1/exchange", { method: "POST" })).status,
-    403,
-  );
-  assert.equal(
-    (
-      await fetch(local + "/ready", {
-        headers: { "X-CrypChat-Gateway": config.GATEWAY_KEY },
-      })
-    ).status,
-    403,
-  );
+function storage(t) {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  return {
+    storage: {
+      sql: { exec: (query, ...params) => db.prepare(query).all(...params) },
+    },
+  };
+}
+test("hosted pass checks, redaction, delivery, deletion and revocation", async (t) => {
+  const inbox = new Inbox(storage(t));
   const env = {
     ...config,
     RELAY: {
-      async fetch(req) {
-        assert.equal(req.url, "http://relay.internal/v1/exchange");
-        assert.equal(req.headers.has("X-CrypChat-Device"), false);
-        assert.equal(req.headers.has("cookie"), false);
-        return fetch(local + "/v1/exchange", {
-          method: req.method,
-          headers: req.headers,
-          body: await req.arrayBuffer(),
-        });
-      },
+      idFromName: (n) => n,
+      get: () => ({
+        fetch(req) {
+          assert.deepEqual([...req.headers.keys()], ["x-owner"]);
+          return inbox.fetch(req);
+        },
+      }),
     },
   };
   const exchange = (token, data, device = key) =>
@@ -154,4 +140,71 @@ test("private gateway checks credentials and proxies real Rust open, send, recei
   env.DEVICE_HASHES = sha(second);
   assert.equal((await exchange(a, { op: "next" })).status, 403);
   assert.equal((await post(b, { op: "next" })).ready, true);
+});
+test("group approvals survive restart, packets stay volatile and removal is durable", async (t) => {
+  const ctx = storage(t);
+  let inbox = new Inbox(ctx);
+  const admin = secret(),
+    member = secret(),
+    alias = secret(),
+    room = secret();
+  const join = { op: "room", admin, alias, room, ttl: 3600, idle: 86400 };
+  const post = (id, c) =>
+    inbox.fetch(make("/v1/exchange", secret(), c, { "X-Owner": id }));
+  assert.equal((await post(member, join)).status, 403);
+  await post(admin, { ...join, alias: secret() });
+  assert.equal((await (await post(member, join)).json()).ready, false);
+  assert.equal((await post(member, { op: "next" })).status, 403);
+  assert.equal((await post(member, { op: "approve", id: member })).status, 403);
+  assert.equal((await post(admin, { op: "approve", id: member })).status, 200);
+  const packet = "ccg1." + alias + secret();
+  assert.equal((await post(member, { op: "send", packet })).status, 200);
+  assert.equal(
+    (await (await post(admin, { op: "next" })).json()).packet,
+    packet,
+  );
+  clearTimeout(inbox.timer);
+  inbox = new Inbox(ctx);
+  assert.deepEqual(await (await post(admin, { op: "next" })).json(), {
+    ready: true,
+  });
+  await post(admin, { op: "remove", id: member });
+  inbox = new Inbox(ctx);
+  assert.equal((await post(member, join)).status, 403);
+});
+
+test("delivery is recipient-only, deduplicated and expires, disconnect survives restart", async (t) => {
+  const ctx = storage(t);
+  let inbox = new Inbox(ctx);
+  const a = secret(),
+    b = secret(),
+    packet = "ccm1." + secret();
+  const post = (id, c) =>
+    inbox.fetch(make("/v1/exchange", secret(), c, { "X-Owner": id }));
+  await post(a, { op: "open", peer: b });
+  assert.equal((await post(a, { op: "send", packet })).status, 403);
+  await post(b, { op: "open", peer: a });
+  await post(a, { op: "send", packet });
+  const { id } = await (await post(b, { op: "next" })).json();
+  assert.equal(
+    (await (await post(a, { op: "ack", id })).json()).removed,
+    undefined,
+  );
+  assert.equal((await (await post(b, { op: "ack", id })).json()).removed, true);
+  await post(a, { op: "send", packet });
+  assert.equal(
+    (await (await post(b, { op: "next" })).json()).packet,
+    undefined,
+  );
+  await post(a, { op: "send", packet: "ccm1." + secret() });
+  inbox.expire(Math.floor(Date.now() / 1000) + 301);
+  assert.equal(inbox.queue.size, 0);
+  assert.equal((await post(b, { op: "next" })).status, 401);
+  clearTimeout(inbox.timer);
+  await post(a, { op: "open", peer: b });
+  await post(b, { op: "open", peer: a });
+  await post(a, { op: "disconnect" });
+  inbox = new Inbox(ctx);
+  assert.equal((await post(b, { op: "open", peer: a })).status, 403);
+  assert.equal((await post(a, { op: "open", peer: b })).status, 403);
 });

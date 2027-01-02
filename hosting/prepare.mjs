@@ -9,16 +9,13 @@ import {
 } from "node:fs";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
-const { CRYPCHAT_SITE: site, CRYPCHAT_VPC_ID: service } = process.env;
+const { CRYPCHAT_SITE: site } = process.env;
 if (
   !/^https:\/\/crypchat\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.workers\.dev$/.test(
     site,
-  ) ||
-  !/^[0-9a-f]{32}$|^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(service)
+  )
 )
-  throw Error(
-    "Set CRYPCHAT_SITE and CRYPCHAT_VPC_ID from the free testing environment.",
-  );
+  throw Error("Set CRYPCHAT_SITE from the free testing environment.");
 const dist = root + "web/dist/";
 const assets = readdirSync(dist + "assets");
 if (
@@ -43,6 +40,7 @@ for (const name of [
 }
 copyFileSync(root + "hosting/_headers", out + "/public/_headers");
 copyFileSync(root + "hosting/worker.mjs", out + "/worker.mjs");
+copyFileSync(root + "hosting/relay.mjs", out + "/relay.mjs");
 const config = {
   name: "crypchat",
   main: "worker.mjs",
@@ -64,7 +62,8 @@ const config = {
       simple: { limit: 90, period: 10 },
     },
   ],
-  vpc_services: [{ binding: "RELAY", service_id: service }],
+  durable_objects: { bindings: [{ name: "RELAY", class_name: "Inbox" }] },
+  migrations: [{ tag: "v1", new_sqlite_classes: ["Inbox"] }],
 };
 writeFileSync(out + "/wrangler.json", JSON.stringify(config, null, 2) + "\n");
 console.log(out.slice(root.length));

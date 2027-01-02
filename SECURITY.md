@@ -1,6 +1,6 @@
 # Protecting CrypChat history
 
-See the [hosted test threat model](HOSTING.md) before enabling internet access. A hosted browser trusts its code provider with everything the client can access. Only the local beta has been exercised over a real network.
+See the [hosted test threat model](HOSTING.md) before enabling internet access. A hosted browser trusts its code provider with everything the client can access. The hosted relay stores routing and membership metadata in SQLite and holds queued ciphertext in memory.
 
 Use synthetic data during development. The prototype has no independent security audit. Keep real conversations, passwords, invitations, keys and snapshots out of logs, screenshots, bug reports, analytics, repositories and public hosting.
 

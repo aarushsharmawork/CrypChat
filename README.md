@@ -1,12 +1,12 @@
 # CrypChat 1.0
 
-CrypChat is a local Android and web prototype for encrypted direct conversations and invite-only Wi-Fi groups. Both apps use the same Rust core. They store history encrypted with a password and private login key on the device and keep the active pairing in memory.
+CrypChat is an Android and web prototype for encrypted direct conversations and invite-only groups over Wi-Fi or a private hosted relay. Both apps use the same Rust core. They store history encrypted with a password and private login key on the device and keep the active pairing in memory.
 
-**Use test data only.** This build has no hosted service or independent security review. Read the [privacy review](SECURITY_REVIEW.md), [storage rules](SECURITY.md), [system design](HIGH_LEVEL_SYSTEM_DESIGN.md) and [file guide](FILE_GUIDE.md) before contributing. The design distinguishes implemented features from future services.
+**Use test data only.** This build has no independent security review. Read the [privacy review](SECURITY_REVIEW.md), [storage rules](SECURITY.md), [system design](HIGH_LEVEL_SYSTEM_DESIGN.md) and [file guide](FILE_GUIDE.md) before contributing. The design distinguishes implemented features from future services.
 
 ## Optional hosted test
 
-The [free hosting guide](HOSTING.md) covers the separate workers.dev build, private tunnel and per-device relay passes. The default Wi-Fi preview remains local. No paid domain is required. A source push does not activate any hosted service.
+The [free hosting guide](HOSTING.md) covers the separate workers.dev build, Cloudflare Durable Object and per-device relay passes. The default Wi-Fi preview remains local. No paid domain is required. A source push does not activate any hosted service.
 
 ## Private Wi-Fi beta
 
