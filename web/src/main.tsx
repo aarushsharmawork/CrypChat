@@ -11,8 +11,8 @@ import "./style.css";
 
 const root = createRoot(document.getElementById("root")!);
 function idleLimit() {
-  const seconds = Number(localStorage.idleSeconds);
-  return [30, 60, 300].includes(seconds) ? seconds * 1000 : 300000;
+  const seconds = Number(localStorage.sessionLock);
+  return [30, 60, 300].includes(seconds) ? seconds * 1000 : 0;
 }
 let locked = false;
 
@@ -77,6 +77,10 @@ function App() {
     }
     function schedule(ms: number) {
       clearTimeout(timer);
+      if (!ms) {
+        deadline = monotonic = Infinity;
+        return;
+      }
       deadline = Date.now() + ms;
       monotonic = performance.now() + ms;
       timer = window.setTimeout(lock, ms);
@@ -85,7 +89,8 @@ function App() {
       if (!check()) {
         event.preventDefault();
         event.stopImmediatePropagation();
-      } else if (event.isTrusted && !document.hidden) schedule(idleLimit());
+      } else if (event.isTrusted && !document.hidden)
+        schedule(profile ? idleLimit() : 300000);
     }
     function visibility() {
       if (!check()) return;
@@ -104,10 +109,11 @@ function App() {
     events.forEach((name) => window.addEventListener(name, activity, true));
     document.addEventListener("visibilitychange", visibility);
     const adjust = () => {
-      if (check() && !document.hidden) schedule(idleLimit());
+      if (check() && !document.hidden) schedule(profile ? idleLimit() : 300000);
     };
     window.addEventListener("crypchat-lock-change", adjust);
     window.addEventListener("focus", check);
+    adjust();
     visibility();
     return () => {
       clearTimeout(timer);
@@ -118,7 +124,7 @@ function App() {
       window.removeEventListener("crypchat-lock-change", adjust);
       window.removeEventListener("focus", check);
     };
-  }, []);
+  }, [!!profile]);
   return (
     <>
       {!profile && <Hero />}

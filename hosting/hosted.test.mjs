@@ -90,6 +90,9 @@ function storage(t) {
   t.after(() => db.close());
   return {
     storage: {
+      async setAlarm(at) {
+        this.at = at;
+      },
       sql: { exec: (query, ...params) => db.prepare(query).all(...params) },
     },
   };
@@ -207,4 +210,99 @@ test("delivery is recipient-only, deduplicated and expires, disconnect survives 
   inbox = new Inbox(ctx);
   assert.equal((await post(b, { op: "open", peer: a })).status, 403);
   assert.equal((await post(a, { op: "open", peer: b })).status, 403);
+});
+
+test("all delivery deadlines, inactivity and alarm cleanup without a reader", async (t) => {
+  const ctx = storage(t);
+  let now = 2000000000;
+  t.mock.method(Date, "now", () => now * 1000);
+  let inbox = new Inbox(ctx);
+  const a = secret(),
+    b = secret();
+  const post = (id, cmd) =>
+    inbox.fetch(make("/v1/exchange", secret(), cmd, { "X-Owner": id }));
+  assert.equal(
+    (await post(a, { op: "open", peer: b, idle: 7776001 })).status,
+    400,
+  );
+  for (const [i, ttl] of [3600, 86400, 604800, 1296000, 2592000].entries()) {
+    const idle = [86400, 604800, 1296000, 2592000, 7776000][i];
+    assert.equal((await post(a, { op: "open", peer: b, idle })).status, 200);
+    await post(b, { op: "open", peer: a, idle });
+    const packet = "ccm1." + secret();
+    assert.equal(
+      (await post(a, { op: "send", packet, ttl: 2592001 })).status,
+      400,
+    );
+    assert.equal((await post(a, { op: "send", packet, ttl })).status, 200);
+    assert(ctx.storage.at <= (now + ttl) * 1000);
+    now += ttl - 1;
+    assert.equal((await (await post(b, { op: "next" })).json()).packet, packet);
+    now++;
+    await inbox.alarm();
+    assert.equal(inbox.queue.size, 0);
+    assert.equal(inbox.byRecipient.size, 0);
+  }
+  await post(a, { op: "open", peer: b, idle: 86400 });
+  await post(a, { op: "send", packet: "ccm1." + secret(), ttl: 2592000 });
+  now += 86400;
+  await inbox.alarm();
+  assert.equal(inbox.queue.size, 0);
+  clearTimeout(inbox.timer);
+  inbox = new Inbox(ctx);
+  assert.equal((await post(a, { op: "next" })).status, 401);
+  assert.equal((await post(b, { op: "next" })).status, 200);
+});
+test("concurrent direct pairs isolate inboxes and refuse overload without dropping queued packets", async (t) => {
+  const inbox = new Inbox(storage(t));
+  const post = (owner, c) =>
+    inbox.fetch(make("/v1/exchange", secret(), c, { "X-Owner": owner }));
+  const pairs = Array.from({ length: 128 }, () => [
+    secret(),
+    secret(),
+    "ccm1." + secret(),
+  ]);
+  await Promise.all(
+    pairs.map(async ([a, b]) => {
+      await post(a, { op: "open", peer: b, idle: 86400 });
+      assert.equal(
+        (await post(b, { op: "open", peer: a, idle: 86400 })).status,
+        200,
+      );
+    }),
+  );
+  assert.equal(
+    (await post(secret(), { op: "open", peer: secret() })).status,
+    429,
+  );
+  for (let i = 0; i < 8; i++)
+    await Promise.all(
+      pairs.map(async ([a, , p]) => {
+        assert.equal(
+          (await post(a, { op: "send", packet: p + i, ttl: 3600 })).status,
+          200,
+        );
+      }),
+    );
+  assert.equal(inbox.queue.size, 1024);
+  assert.equal(
+    (await post(pairs[0][0], { op: "send", packet: "ccm1." + secret() }))
+      .status,
+    429,
+  );
+  await Promise.all(
+    pairs.map(async ([, b, p]) => {
+      for (let i = 0; i < 8; i++) {
+        const next = await (await post(b, { op: "next" })).json();
+        assert.equal(next.packet, p + i);
+        assert.equal(
+          (await (await post(b, { op: "ack", id: next.id })).json()).removed,
+          true,
+        );
+      }
+    }),
+  );
+  assert.equal(inbox.queue.size, 0);
+  assert.equal(inbox.byRecipient.size, 0);
+  clearTimeout(inbox.timer);
 });

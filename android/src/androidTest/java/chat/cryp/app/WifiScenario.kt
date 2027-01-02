@@ -180,7 +180,11 @@ internal class WifiScenario(private val runner: Instrumentation) {
             } else null
             fun authorizeRelay() { hostedPass?.let { kotlinx.coroutines.runBlocking { HostedRelay.authorize(it) } } }
             authorizeRelay()
-            main { model.connect(input) }
+            main {
+                model.deliveryLimit(3600)
+                model.registrationLimit(86400)
+                model.connect(input)
+            }
             await("invitation") { !model.busy && model.wifi != null }
             main {
                 val relay = checkNotNull(model.wifi)
@@ -345,10 +349,18 @@ internal class WifiScenario(private val runner: Instrumentation) {
             main {
                 model.draft="private fixture"
                 // Simulate returning after the deadline before the UI timer can run.
+                model.lockPolicy(0,false)
+                model.leaveScreen(0)
+                model.returnToScreen()
+                check(model.handle.isNotEmpty())
+                model.deliveryLimit(300)
+                model.registrationLimit(0)
+                model.lockPolicy(30,false)
                 model.leaveScreen(0)
                 model.returnToScreen()
                 check(model.messages.isEmpty() && model.handle.isEmpty() && model.draft.isEmpty())
                 check(model.pendingKey == null && model.invitation.isEmpty() && model.wifi == null)
+                model.lockPolicy(0,false)
             }
             bounds("Create your identity")
             main { activity.finish() }

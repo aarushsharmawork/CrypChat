@@ -20,8 +20,9 @@ impl Inbox {
             approved INTEGER NOT NULL DEFAULT 1, UNIQUE(room,alias));
             CREATE TABLE revoked(owner TEXT PRIMARY KEY);
             CREATE INDEX stale ON devices(expires);
-            CREATE TABLE queue(id TEXT PRIMARY KEY,recipient TEXT NOT NULL REFERENCES devices(owner) ON DELETE CASCADE,
+            CREATE TABLE queue(id TEXT PRIMARY KEY,sender TEXT NOT NULL REFERENCES devices(owner) ON DELETE CASCADE,recipient TEXT NOT NULL REFERENCES devices(owner) ON DELETE CASCADE,
                 packet TEXT NOT NULL,expires INTEGER NOT NULL);
+            CREATE INDEX by_sender ON queue(sender);
             CREATE INDEX by_device ON queue(recipient);
             CREATE INDEX overdue ON queue(expires);
             CREATE TABLE retired(id TEXT PRIMARY KEY,expires INTEGER NOT NULL);
@@ -175,7 +176,7 @@ impl Inbox {
                 row.get(0)
             })
             .optional()?;
-        let peer = if let Command::Open { ref peer } = op {
+        let peer = if let Command::Open { ref peer, idle } = op {
             if let Some(existing) = paired {
                 if peer != &existing {
                     return Ok(json!({"status":409}));
@@ -190,6 +191,11 @@ impl Inbox {
                     params![owner, peer, until],
                 )?;
             }
+            let duration = idle.unwrap_or(LIFETIME);
+            tx.execute(
+                "UPDATE devices SET idle=?2,expires=?3+?2 WHERE owner=?1 AND idle!=?2",
+                params![owner, duration, now],
+            )?;
             peer.clone()
         } else if let Some(p) = paired {
             p
@@ -197,8 +203,8 @@ impl Inbox {
             return Ok(json!({"status":401}));
         };
         tx.execute(
-            "UPDATE devices SET expires=?2 WHERE owner=?1",
-            params![owner, until],
+            "UPDATE devices SET expires=MAX(expires,?2+idle) WHERE owner=?1",
+            params![owner, now],
         )?;
         let ready: bool = if let Some((room, ..)) = &group {
             tx.query_row(
@@ -221,12 +227,18 @@ impl Inbox {
             | Command::Approve { .. }
             | Command::Remove { .. }
             | Command::Disconnect {} => return Ok(json!({"status":400})),
-            Command::Send { packet } => {
+            Command::Send {
+                packet,
+                ttl: requested,
+            } => {
                 if !ready {
                     return Ok(json!({"status":403}));
                 }
                 let (recipients, deadline) = if let Some((room, alias, ttl, _)) = &group {
-                    if !packet.starts_with(&format!("ccg1.{alias}")) || packet.len() < 128 {
+                    if requested.is_some()
+                        || !packet.starts_with(&format!("ccg1.{alias}"))
+                        || packet.len() < 128
+                    {
                         return Ok(json!({"status":400}));
                     }
                     let mut q = tx.prepare(
@@ -241,7 +253,7 @@ impl Inbox {
                     if packet.starts_with("ccg1.") {
                         return Ok(json!({"status":400}));
                     }
-                    (vec![peer], until)
+                    (vec![peer], now + requested.unwrap_or(LIFETIME))
                 };
                 for peer in recipients {
                     let id = format!(
@@ -256,9 +268,15 @@ impl Inbox {
                         if local >= MAX_INBOX || total >= MAX_PENDING {
                             return Ok(json!({"status":429}));
                         }
+                        if requested.is_some() {
+                            tx.execute(
+                                "UPDATE devices SET expires=MAX(expires,?1) WHERE idle=300 AND owner IN (?2,?3)",
+                                params![deadline, owner, peer],
+                            )?;
+                        }
                         tx.execute(
-                            "INSERT INTO queue VALUES(?1,?2,?3,?4)",
-                            params![id, peer, packet, deadline],
+                            "INSERT INTO queue VALUES(?1,?2,?3,?4,?5)",
+                            params![id, owner, peer, packet, deadline],
                         )?;
                     }
                 }
@@ -373,6 +391,64 @@ mod tests {
                 .unwrap(),
             0
         );
+    }
+    #[test]
+    fn inactive_registration_clears_both_directions_and_spares_peer() {
+        let mut db = Inbox::new().unwrap();
+        let (a, b) = ("a".repeat(64), "b".repeat(64));
+        let mut call = |who: &str, body: Value, now: i64| {
+            dispatch(&mut db, &json!({"owner":who,"body":body}).to_string(), now).unwrap()
+        };
+        assert_eq!(
+            call(&a, json!({"op":"open","peer":b,"idle":1}), 0)["status"],
+            400
+        );
+        call(&a, json!({"op":"open","peer":b,"idle":86400}), 0);
+        call(&b, json!({"op":"open","peer":a,"idle":7776000}), 0);
+        for sender in [&a, &b] {
+            assert_eq!(
+                call(
+                    sender,
+                    json!({"op":"send","packet":format!("ccm1.{sender}"),"ttl":2592000}),
+                    0
+                )["status"],
+                200
+            );
+        }
+        assert!(call(&b, json!({"op":"next"}), 86399)["packet"].is_string());
+        assert_eq!(call(&a, json!({"op":"next"}), 86400)["status"], 401);
+        let next = call(&b, json!({"op":"next"}), 86400);
+        assert_eq!(next["status"], 200);
+        assert!(next["packet"].is_null());
+        assert_eq!(
+            db.0.query_row("SELECT COUNT(*) FROM queue", [], |row| row.get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+    }
+    #[test]
+    fn selected_deadlines_survive_short_route_leases() {
+        for ttl in [3600, 86400, 604800, 1296000, 2592000] {
+            let mut db = Inbox::new().unwrap();
+            let (a, b) = ("a".repeat(64), "b".repeat(64));
+            let mut call = |who: &str, body: Value, now: i64| {
+                dispatch(&mut db, &json!({"owner":who,"body":body}).to_string(), now).unwrap()
+            };
+            call(&a, json!({"op":"open","peer":b}), 0);
+            call(&b, json!({"op":"open","peer":a}), 0);
+            let packet = format!("ccm1.{}", "q".repeat(80));
+            assert_eq!(
+                call(&a, json!({"op":"send","packet":packet,"ttl":2592001}), 0)["status"],
+                400
+            );
+            assert_eq!(
+                call(&a, json!({"op":"send","packet":packet,"ttl":ttl}), 0)["status"],
+                200
+            );
+            call(&b, json!({"op":"next"}), 1);
+            assert_eq!(call(&b, json!({"op":"next"}), ttl - 1)["packet"], packet);
+            assert!(call(&b, json!({"op":"next"}), ttl)["packet"].is_null());
+        }
     }
     #[test]
     fn delete_on_commit_and_expire() {

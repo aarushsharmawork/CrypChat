@@ -123,9 +123,11 @@ internal class WifiRelay private constructor(
         }
     }
 
-    suspend fun open() = exchange("open", "peer", peer).getBoolean("ready")
+    suspend fun open(idle:Int=0) = exchangeBody(JSONObject().put("op","open").put("peer",peer).apply { if(idle!=0) put("idle",idle) }).getBoolean("ready")
     suspend fun next() = exchange("next")
-    suspend fun send(packet: String) { exchange("send", "packet", packet) }
+    suspend fun send(packet: String, ttl:Int=300) {
+        exchangeBody(JSONObject().put("op","send").put("packet",packet).apply { if(ttl!=300) put("ttl",ttl) })
+    }
     suspend fun acknowledge(id: String): Boolean =
         exchange("ack", "id", id).optBoolean("removed", false)
 

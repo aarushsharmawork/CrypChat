@@ -88,6 +88,21 @@ export function command(input) {
     return { op };
   if (["approve", "remove"].includes(op) && count === 2 && digest(id))
     return { op, id };
+  if (
+    count === 3 &&
+    op === "open" &&
+    digest(peer) &&
+    [86400, 604800, 1296000, 2592000, 7776000].includes(input.idle)
+  )
+    return { op, peer, idle: input.idle };
+  if (
+    count === 3 &&
+    op === "send" &&
+    packet(body) &&
+    !body.startsWith("ccg1.") &&
+    [3600, 86400, 604800, 1296000, 2592000].includes(input.ttl)
+  )
+    return { op, packet: body, ttl: input.ttl };
   if (count === 2) {
     if (op === "open" && digest(peer)) return { op, peer };
     if (op === "ack" && digest(id)) return { op, id };

@@ -248,6 +248,11 @@ internal fun ColumnScope.SettingsButton(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 when(panel) {
+                    "Relay timers" -> {
+                            Limit("Undelivered direct messages",model.directTTL,listOf(300)+durations.keys.take(5),model::deliveryLimit)
+                            Limit("Remove inactive direct registration",model.relayIdle,listOf(0)+durations.keys.drop(1),model::registrationLimit)
+                            Text("Delivery clears the server copy. Relay inactivity clears pending messages and keeps local chats. Automatic keeps the route for five minutes or until pending messages expire.",style=MaterialTheme.typography.bodySmall)
+                    }
                     "Private relay" -> PrivateInput {
                         var pass by remember { mutableStateOf("") }
                         var status by remember { mutableStateOf("") }
@@ -315,17 +320,17 @@ internal fun ColumnScope.SettingsButton(
                             }
                         }
                         Text("Auto-lock after inactivity")
-                        Row { listOf(30,60,300).forEach{seconds->
-                            TextButton(enabled=model.idleSeconds!=seconds,onClick={model.lockPolicy(seconds,model.quickLock)}){Text(when(seconds){30->"30 sec";60->"1 min";else->"5 min"})}
+                        Row { listOf(0,30,60,300).forEach{seconds->
+                            TextButton(enabled=model.idleSeconds!=seconds,onClick={model.lockPolicy(seconds,model.quickLock)}){Text(when(seconds){0->"Off";30->"30 sec";60->"1 min";else->"5 min"})}
                         }}
                         Row(verticalAlignment=Alignment.CenterVertically){
                             Text("Lock after 10 seconds away",Modifier.weight(1f))
-                            Switch(model.quickLock,{model.lockPolicy(model.idleSeconds,it)})
+                            Switch(model.quickLock,{model.lockPolicy(model.idleSeconds,it)},enabled=model.idleSeconds!=0)
                         }
                         TextButton(onClick = { panel = "Privacy and data" }) { Text("Privacy and data") }
                         if (model.invitation.isNotEmpty()) {
                             Text("@"+model.handle)
-                            for (item in listOf("Change username","Back up chats","Restore chats","Portable login key","Blocked contacts","Private relay")) {
+                            for (item in listOf("Change username","Back up chats","Restore chats","Relay timers","Portable login key","Blocked contacts","Private relay")) {
                                 TextButton(onClick = { panel = item; model.notice = "" }) { Text(item) }
                             }
                             TextButton(enabled = !model.busy, onClick = { panel = "Delete local profile"; model.notice = "" }) {

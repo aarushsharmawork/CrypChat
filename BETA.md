@@ -31,14 +31,14 @@ On an updated host, **End chat → Revoke this pairing** ends both direct connec
 
 ## Local privacy controls
 
-On Android, tap your initial in the upper left to open Settings. Before sign-in, tap the profile icon there. Settings lets you shorten auto-lock and lock after ten seconds away. Keep that second option off when you need longer to use a file picker. In **Settings → Back up chats**, select **Require a separate backup code** for additional protection. Store the generated code separately from the backup and login credentials. Each protected export needs its own code. Losing it makes that file unrecoverable. Use **Settings → Restore chats** on the same account to import it.
+On Android, tap your initial in the upper left to open Settings. Before sign-in, tap the profile icon there. Use **Settings → Relay timers** on Android or the main Settings list on the web to set direct message expiry and registration inactivity. Signed-in auto-lock starts off. You can enable it and optionally lock after ten seconds away. Keep that second option off when you need longer to use a file picker. In **Settings → Back up chats**, select **Require a separate backup code** for additional protection. Store the generated code separately from the backup and login credentials. Each protected export needs its own code. Losing it makes that file unrecoverable. Use **Settings → Restore chats** on the same account to import it.
 
 ## Pair and try a conversation
 
 1. On the website, choose **Pair over Wi-Fi → Copy Wi-Fi invitation**. Transfer only that invitation privately to the phone. Never send a login file, password or backup to your partner.
 2. On Android, paste the invitation. Check the displayed host and certificate fingerprint. Copy the Wi-Fi reply and paste it into **Their Wi-Fi invitation** on the website. Choose **Check Wi-Fi invitation** and then **Start chat** on Android.
 3. Open the contact profile on each device and compare both fingerprints with your partner. Check that typing appears and clears. Send a message in each direction. Check delivery with the thread closed and Seen after opening it. Tap the message, then tap an emoji once. Open the menu again and tap the same emoji to remove it. Also try a long press or right click, hold Reply or Edit, and clear a test message.
-4. Lock and reopen your profile. Verify saved test history. Pair again for a new live session. A lock, refresh or host restart ends the pairing. Expect the app to lock after five idle minutes or at most one minute in the background.
+4. Lock and reopen your profile. Verify saved test history. Pair again for a new live session. A lock, refresh or host restart ends the pairing. Verify that the unlocked app stays open in manual mode. Enable a short timer and verify that it locks on expiry.
 5. Try **Settings → Back up chats** with the password and login key. For extra protection, select **Require a separate backup code → Generate backup code**. Save this code apart from the file and confirm. Sign in on a new device using the same file and password. Under **Settings → Restore chats**, select the backup, recheck your credentials and enter the code only if that backup requires it. A lost code makes that export unreadable. Chat history does not sync automatically.
 
 ## After testing

@@ -18,6 +18,7 @@ struct Request {
 enum Command {
     Open {
         peer: String,
+        idle: Option<i64>,
     },
     Room {
         room: String,
@@ -28,6 +29,7 @@ enum Command {
     },
     Send {
         packet: String,
+        ttl: Option<i64>,
     },
     Roster {},
     Approve {
@@ -57,7 +59,11 @@ fn dispatch(db: &mut Inbox, line: &str, now: i64) -> rusqlite::Result<Value> {
         return Ok(json!({"status":400}));
     };
     let accepted = match &body {
-        Command::Open { peer } => valid(peer) && peer != &owner,
+        Command::Open { peer, idle } => {
+            valid(peer)
+                && peer != &owner
+                && idle.is_none_or(|s| matches!(s, 86400 | 604800 | 1296000 | 2592000 | 7776000))
+        }
         Command::Ack { id } => valid(id),
         Command::Room {
             room,
@@ -74,8 +80,9 @@ fn dispatch(db: &mut Inbox, line: &str, now: i64) -> rusqlite::Result<Value> {
         }
         Command::Next {} | Command::Roster {} | Command::Disconnect {} => true,
         Command::Approve { id } | Command::Remove { id } => valid(id) && id != &owner,
-        Command::Send { packet } => {
-            (64..=32768).contains(&packet.len())
+        Command::Send { packet, ttl } => {
+            ttl.is_none_or(|t| matches!(t, 3600 | 86400 | 604800 | 1296000 | 2592000))
+                && (64..=32768).contains(&packet.len())
                 && (packet.starts_with("ccp1.")
                     || packet.starts_with("ccm1.")
                     || packet.starts_with("ccg1."))

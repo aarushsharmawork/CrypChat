@@ -604,15 +604,60 @@ export function AccountHeader({
                 </button>
               </div>
             </div>
+            {profile && (
+              <label className="settingRow">
+                Undelivered direct messages
+                <select
+                  defaultValue={localStorage.directTTL ?? "300"}
+                  onChange={(e) => {
+                    localStorage.directTTL = e.target.value;
+                  }}
+                >
+                  <option value="300">5 minutes (default)</option>
+                  <option value="3600">1 hour</option>
+                  <option value="86400">24 hours</option>
+                  <option value="604800">7 days</option>
+                  <option value="1296000">15 days</option>
+                  <option value="2592000">1 month (30 days)</option>
+                </select>
+              </label>
+            )}
+            {profile && (
+              <>
+                <label className="settingRow">
+                  Remove inactive direct registration
+                  <select
+                    defaultValue={localStorage.relayIdle ?? "0"}
+                    onChange={(e) => {
+                      localStorage.relayIdle = e.target.value;
+                    }}
+                  >
+                    <option value="0">Automatic</option>
+                    <option value="86400">24 hours</option>
+                    <option value="604800">7 days</option>
+                    <option value="1296000">15 days</option>
+                    <option value="2592000">1 month (30 days)</option>
+                    <option value="7776000">3 months (90 days)</option>
+                  </select>
+                </label>
+                <small>
+                  Delivery clears the server copy. Inactivity starts when this
+                  device stops contacting the relay. Expiry clears pending
+                  messages and keeps your local chats. Automatic keeps the route
+                  for five minutes or until pending messages expire.
+                </small>
+              </>
+            )}
             <label className="settingRow">
               Auto-lock
               <select
-                defaultValue={localStorage.idleSeconds ?? "300"}
+                defaultValue={localStorage.sessionLock ?? "0"}
                 onChange={(e) => {
-                  localStorage.idleSeconds = e.target.value;
+                  localStorage.sessionLock = e.target.value;
                   window.dispatchEvent(new Event("crypchat-lock-change"));
                 }}
               >
+                <option value="0">Off</option>
                 <option value="30">30 seconds</option>
                 <option value="60">1 minute</option>
                 <option value="300">5 minutes</option>
@@ -626,7 +671,7 @@ export function AccountHeader({
                   localStorage.quickLock = e.target.checked ? "on" : "off";
                 }}
               />
-              Lock after 10 seconds away
+              Lock after 10 seconds away when auto-lock is on
             </label>
             <a
               className="settingRow"

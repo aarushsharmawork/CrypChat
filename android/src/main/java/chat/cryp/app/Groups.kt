@@ -23,18 +23,20 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-private val durations = mapOf(3600 to "1 hour",86400 to "24 hours",604800 to "7 days",
+internal val durations = mapOf(3600 to "1 hour",86400 to "24 hours",604800 to "7 days",
     1296000 to "15 days",2592000 to "30 days",7776000 to "90 days")
 
+private fun durationLabel(s:Int) = when(s){ 0 -> "Automatic"; 300 -> "5 minutes"; else -> durations.getValue(s) }
+
 @Composable
-private fun Limit(label:String, seconds:Int, choices:List<Int>, select:(Int)->Unit) {
+internal fun Limit(label:String, seconds:Int, choices:List<Int>, select:(Int)->Unit) {
     var expanded by remember { mutableStateOf(false) }
     Text(label)
     Box {
-        OutlinedButton(onClick={expanded=true}){ Text(durations.getValue(seconds)) }
+        OutlinedButton(onClick={expanded=true}){ Text(durationLabel(seconds)) }
         DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}){
             choices.forEach { value ->
-                DropdownMenuItem(text={Text(durations.getValue(value))},onClick={select(value);expanded=false})
+                DropdownMenuItem(text={Text(durationLabel(value))},onClick={select(value);expanded=false})
             }
         }
     }

@@ -58,7 +58,7 @@ Both Settings screens expose the same privacy notice and authenticated local pro
 
 ### Session lifetime
 
-The lock deadline applies while entering credentials, saving a key and reading chats. Backgrounding shortens the remaining time. Clients check elapsed time on return so delayed timers cannot grant a new session. Browser lock closes the worker and unmounts the interface before reloading. Android clears the current screen and resets the shared core after any pending commit. See [the privacy review](SECURITY_REVIEW.md) for limits.
+The lock deadline covers sign-in and unfinished setup. For signed-in sessions, the default is manual locking. Backgrounding shortens an enabled deadline. Clients check elapsed time on return so delayed timers cannot grant a new session. Browser lock closes the worker and unmounts the interface before reloading. Android clears the current screen and resets the shared core after any pending commit. See [the privacy review](SECURITY_REVIEW.md) for limits.
 
 ### Typing indicators
 
@@ -75,7 +75,7 @@ The optional LAN host serves a fixed build and a same-origin [exchange API](rela
 
 The web client requests the public leaf certificate through a same-origin HEAD request to the preview root. Android checks the private numeric address, port, certificate validity, signature and IP subject alternative name before showing the relay details. Its per-pairing TLS socket factory uses a separate trust store and the platform hostname verifier. The phone contacts the relay when the user chooses Start chat. No installation-wide trust change is needed.
 
-1. The sender commits local history, then transmits a Signal packet. The server holds ciphertext for at most five minutes of availability. Receiving clients fetch one pending packet at a time.
+1. The sender commits local history, then transmits a Signal packet. The server applies the selected direct delivery limit at acceptance, defaulting to five minutes with a maximum of 30 days. Receiving clients fetch one pending packet at a time.
 2. The recipient authenticates the packet, applies the event and commits the encrypted snapshot. A failed write prevents acknowledgment. Each successful local commit triggers a device-authorized acknowledgment. Only the recipient can remove its packet.
 3. The acknowledgment transaction deletes the ciphertext immediately and records a retry digest for five minutes. Reading never gates this deletion. An expiry sweep runs every five seconds and before requests. A restart drops the queue.
 4. Separate encrypted delivery and seen events update the sender’s ticks. The web app waits for a visible message in the focused conversation. Android observes visible rows in the active Compose list and checks activity and window focus. A message in a hidden chat can be delivered without being marked seen. Receipts never trigger further receipts. A delayed status cannot downgrade seen. A peer can misreport viewing and a lost receipt can leave a tick pending. Saved history remains on both endpoints.
@@ -85,6 +85,14 @@ Android serializes JNI changes and Keystore writes under one mutex. A single cor
 #### Future deployment
 
 For a future public web host, isolate the built assets on a dedicated HTTPS origin with a trusted certificate. Keep the source tree, build credentials, local profiles and databases outside the web root. Review code updates as part of the trust boundary because the page handles unlocked content.
+
+## Hosted beta under load
+
+The free deployment has a single SQLite-backed Durable Object. Its in-memory queue indexes packets by recipient and message ID. Direct reads and acknowledgments use those indexes. No packet body is written to SQLite. A request checks the next scheduled expiry before reading. A durable alarm handles idle registrations without polling. The Wi-Fi build uses in-memory SQLite with indexed deadlines and cascading deletes. Neither store provides the Redis wire protocol.
+
+The edge checks the request shape synchronously. It awaits rate limits, hashes and storage operations without blocking other clients. The object computes packet IDs before entering the synchronous membership, capacity and queue mutation step. A group send either fits all recipients or fails before enqueueing. Clients retry with delays. Local tests fill 256 registrations and 1,024 copies, reject additional traffic and drain each inbox in order. This checks correctness at the configured bounds. Internet throughput needs separate load testing.
+
+For higher traffic, partition by a stable pair or room identifier so a transaction never spans shards. An authenticated gateway must bind each bearer to its shard. Use a bounded connection pool per process. For Valkey, co-locate each room’s idempotency keys, pending ciphertext and expiry index in one hash slot on a dedicated memory-only delivery cluster with persistence disabled. Use a separate cache for presence and directory data. Keep authoritative approvals outside the cache. Atomically check capacity and insert recipient copies with absolute deadlines. Remove copies and index entries together on acknowledgment. Limit purge batches, reject expired reads independently and back off on saturation. Use expiring counters for per-device and IP throttles. Fail closed on authorization or limiter failure. Keep push notifications and backup work off the delivery path. This scale-out design requires separate infrastructure.
 
 ## Target architecture
 
@@ -186,7 +194,7 @@ sequenceDiagram
 | Live connections and persistence | Multiplex sockets with Tokio. Use bounded queues and connection pools. Acknowledge a send only after commit. |
 | Fan-out, push and purge | Run idempotent jobs in bounded batches. Retry transient failures with capped backoff and jitter. Alert on exhausted work and keep payloads out of dead-letter records. |
 
-Use Valkey for short-lived presence leases, rate limits, directory caching and wake-ups. Invalidate cached directory entries on change. Keep credentials, messages and authorization decisions out of that cache. If Valkey fails, preserve cursor sync and restrict traffic where rate limits cannot be enforced. Apply deadlines, slow-consumer disconnects and overload responses with retry guidance. Scale on active sockets, pool wait time, outbox age and purge lag.
+Use a separate Valkey cache for short-lived presence leases, rate limits, directory caching and wake-ups. Invalidate cached directory entries on change. Keep credentials, messages and authorization decisions out of that cache. If Valkey fails, preserve cursor sync and restrict traffic where rate limits cannot be enforced. Apply deadlines, slow-consumer disconnects and overload responses with retry guidance. Scale on active sockets, pool wait time, outbox age and purge lag.
 
 ## Access and account security
 
@@ -212,6 +220,10 @@ Enforce authorization in services using verified account and device identity. Re
 - Treat even successfully decrypted text as untrusted. Use [plain text rendering](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), never raw HTML, evaluated templates or shell interpolation. Restrict origins and outbound destinations. Apply HSTS, nosniff and a restrictive CSP. Allow [WASM compilation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src) only where required, without enabling general JavaScript evaluation.
 
 ## Expiry and deletion
+
+The beta removes only inactive relay registrations and their queued copies. Web and Android Settings control new direct sends and the current direct registration. An open connection polling the relay counts as activity. The user's local encrypted history, credentials and backups are independent of these timers. The group creator controls group limits. A month is 30 days.
+
+### Future centralized service policies
 
 The shared core checks direct edit and unsend requests against the original local timestamp on both sides. It rejects outgoing requests outside the window and consumes late incoming updates without changing the original. That allows delivery acknowledgments and subsequent packets to proceed. Clocks and receipt times can differ. Group pins are local state in the encrypted vault and generate no network event.
 

@@ -68,8 +68,8 @@ export async function previewCertificate() {
 const offline =
   "Wi-Fi delivery interrupted. Check the network and pair again if the session expired.";
 type Request =
-  | { op: "open"; peer: string }
-  | { op: "send"; packet: string }
+  | { op: "open"; peer: string; idle?: number }
+  | { op: "send"; packet: string; ttl?: number }
   | { op: "disconnect" }
   | { op: "next" }
   | { op: "ack"; id: string };
@@ -164,9 +164,20 @@ export class Relay {
   send(packet: string, transient = false) {
     const generation = this.generation;
     const queued = Date.now();
+    const ttl = transient ? 300 : Number(localStorage.directTTL);
     const next = this.queue.then(async () => {
       if (transient && Date.now() - queued > 1500) return;
-      await this.request({ op: "send", packet }, generation, transient);
+      await this.request(
+        {
+          op: "send",
+          packet,
+          ...([3600, 86400, 604800, 1296000, 2592000].includes(ttl)
+            ? { ttl }
+            : {}),
+        },
+        generation,
+        transient,
+      );
     });
     this.queue = next.catch(() => {});
     return next;
@@ -192,13 +203,18 @@ export class Relay {
   ) {
     const signal = this.stop.signal;
     let saved: string | undefined;
-    let active = false;
+    let active = -1;
     let idle = 0;
     while (!signal.aborted) {
       try {
-        if (!active) {
-          await this.request({ op: "open", peer });
-          active = true;
+        const policy = Number(localStorage.relayIdle) || 0;
+        if (active !== policy) {
+          await this.request({
+            op: "open",
+            peer,
+            ...(policy ? { idle: policy } : {}),
+          });
+          active = policy;
         }
         const next = await this.request({ op: "next" });
         if (signal.aborted) return;
@@ -222,7 +238,7 @@ export class Relay {
       } catch {
         if (signal.aborted) return;
         ready(false);
-        active = false;
+        active = -1;
         fail(
           hosted
             ? "Relay unavailable. Check your relay pass in Settings and try again."

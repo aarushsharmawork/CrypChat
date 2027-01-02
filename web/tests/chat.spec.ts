@@ -197,6 +197,7 @@ test("a suspended tab locks before showing history on return", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.evaluate(() => (localStorage.sessionLock = "60"));
   await start(page, "timeout_test");
   await settings(page);
   await page.evaluate(() => {
@@ -1072,4 +1073,30 @@ test("QR frames round-trip through a synthetic camera and release its track", as
     );
   });
   expect(same).toBe(true);
+});
+
+test("manual lock is the default and direct relay policies persist", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await start(page, "manual_lock");
+  await settings(page);
+  await expect(
+    page.getByRole("combobox", { name: "Auto-lock", exact: true }),
+  ).toHaveValue("0");
+  const ttl = page.getByLabel("Undelivered direct messages");
+  const idle = page.getByLabel("Remove inactive direct registration");
+  await ttl.selectOption("3600");
+  await idle.selectOption("86400");
+  await page.evaluate(() => {
+    const later = Date.now() + 600000;
+    Date.now = () => later;
+    window.dispatchEvent(new Event("focus"));
+  });
+  await closeSettings(page);
+  await settings(page);
+  await expect(ttl).toHaveValue("3600");
+  await expect(idle).toHaveValue("86400");
+  await page.getByRole("button", { name: "Lock", exact: true }).click();
+  await expect(page.getByText("Welcome back")).toBeVisible();
 });

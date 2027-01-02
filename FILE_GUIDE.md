@@ -9,8 +9,8 @@ This inventory covers the complete public snapshot. All links are relative so th
 | [hosting/_headers](hosting/_headers) | Defines the security and caching policy for hosted assets. | Check browser behavior and CSP after asset changes. |
 | [hosting/worker.mjs](hosting/worker.mjs) | Checks the site, rate limits and device pass. Sends only allowed requests to a single private service. | Retest denial cases and the upstream contract. |
 | [hosting/issue.mjs](hosting/issue.mjs) | Generates a site-bound pass and a separate digest in a private ignored directory. | Review before changing pass format. |
-| [hosting/relay.mjs](hosting/relay.mjs) | Manages the Cloudflare queue in memory and persists routing, membership and revocation metadata in SQLite. | Verify binding, credential rejection and shutdown. |
-| [hosting/hosted.test.mjs](hosting/hosted.test.mjs) | Tests access checks, revocation, throttling and hosted inbox behavior including restarts. | Extend for new hosted endpoints. |
+| [hosting/relay.mjs](hosting/relay.mjs) | Indexes in-memory delivery by recipient, enforces timers, schedules cleanup alarms and stores routing, approvals and revocations in SQLite. | Verify binding, credential rejection and shutdown. |
+| [hosting/hosted.test.mjs](hosting/hosted.test.mjs) | Tests access, revocation, timers, restarts, burst capacity and per-recipient deletion. | Extend for new hosted endpoints. |
 | [RELEASE.md](RELEASE.md) | Lists private Wi-Fi test steps, distribution decisions and public release gates. | Review before distributing any build. |
 | [BETA.md](BETA.md) | Guides testers through installation, verification, paired chat, recovery, removal and feedback. | Update for each tester workflow change. |
 | [DEPENDENCIES.csv](DEPENDENCIES.csv) | Records reviewed dependency versions and declared licenses from build metadata. | Reconcile with the generated license inventory when dependencies change. |

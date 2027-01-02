@@ -136,3 +136,14 @@ test("local requests enforce host, origin, script policy and asset allowlist", a
   );
   assert.equal((await get("/v1/exchange", {}, "POST")).statusCode, 403);
 });
+test("pinned client forwards only permitted direct retention parameters", () => {
+  const peer = "a".repeat(64),
+    packet = "ccm1." + peer;
+  for (const cmd of [
+    { op: "open", peer, idle: 86400 },
+    { op: "send", packet, ttl: 2592000 },
+  ])
+    assert.deepEqual(command(cmd), cmd);
+  assert.throws(() => command({ op: "send", packet, ttl: 2592001 }));
+  assert.throws(() => command({ op: "open", peer, idle: 1 }));
+});

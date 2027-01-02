@@ -240,24 +240,44 @@ internal class ChatModel(app: Application) : AndroidViewModel(app) {
     }
 
     private val privacy=app.getSharedPreferences("privacy",0)
-    var idleSeconds by mutableStateOf(privacy.getInt("idle",300).takeIf{it in listOf(30,60,300)}?:300)
+    var idleSeconds by mutableStateOf(privacy.getInt("sessionLock",0).takeIf{it in listOf(30,60,300)}?:0)
         private set
     var quickLock by mutableStateOf(privacy.getBoolean("quick",false))
         private set
     fun lockPolicy(seconds:Int,quick:Boolean){
-        require(seconds in listOf(30,60,300))
+        require(seconds in listOf(0,30,60,300))
         idleSeconds=seconds
         quickLock=quick
-        privacy.edit().putInt("idle",seconds).putBoolean("quick",quick).apply()
+        privacy.edit().putInt("sessionLock",seconds).putBoolean("quick",quick).apply()
         armLock()
     }
+    var relayIdle by mutableStateOf(privacy.getInt("relayIdle",0))
+        private set
+    fun registrationLimit(seconds:Int){
+        require(seconds in listOf(0,86400,604800,1296000,2592000,7776000))
+        relayIdle=seconds
+        privacy.edit().putInt("relayIdle",seconds).apply()
+    }
+    var directTTL by mutableStateOf(privacy.getInt("directTTL",300))
+        private set
+    fun deliveryLimit(seconds:Int){
+        require(seconds in listOf(300,3600,86400,604800,1296000,2592000))
+        directTTL=seconds
+        privacy.edit().putInt("directTTL",seconds).apply()
+    }
+    private fun manualOnly() = idleSeconds==0 && storage!=null
     fun armLock() {
-        if (!background && !expireIfDue()) scheduleLock(SystemClock.elapsedRealtime() + idleSeconds*1000L)
+        if(manualOnly()){
+            lockJob?.cancel()
+            deadline=Long.MAX_VALUE
+            return
+        }
+        if (!background && !expireIfDue()) scheduleLock(SystemClock.elapsedRealtime() + (if(storage==null)300 else idleSeconds)*1000L)
     }
 
     fun leaveScreen(graceMs: Long = if(quickLock)10_000L else 60_000L) {
         background = true
-        if (!expireIfDue()) scheduleLock(minOf(deadline, SystemClock.elapsedRealtime() + graceMs))
+        if (!manualOnly() && !expireIfDue()) scheduleLock(minOf(deadline, SystemClock.elapsedRealtime() + graceMs))
     }
 
     fun returnToScreen() {
@@ -448,6 +468,7 @@ internal class ChatModel(app: Application) : AndroidViewModel(app) {
         setup=null
         pendingKey=null
         storage=opened.destination
+        armLock()
         applyHistory(opened.rows)
         showIdentity(opened.identity)
     }
@@ -591,13 +612,14 @@ internal class ChatModel(app: Application) : AndroidViewModel(app) {
     private suspend fun synchronize(relay:WifiRelay) {
         var saved:String?=null
         var failures=0
-        var registered=false
+        var registered=-1
         var idlePolls=0
         while(currentCoroutineContext().isActive){
             try {
-                if(!registered){
-                    connected=relay.open()
-                    registered=true
+                val policy=relayIdle
+                if(registered!=policy){
+                    connected=relay.open(policy)
+                    registered=policy
                 }
                 // Retry a lost acknowledgment without decrypting the packet twice.
                 saved?.let { id ->
@@ -608,7 +630,7 @@ internal class ChatModel(app: Application) : AndroidViewModel(app) {
                     prepareReceipt()
                     while(outbox.isNotEmpty()){
                         val packet=outbox.first()
-                        relay.send(packet)
+                        relay.send(packet,directTTL)
                         if(outbox.firstOrNull()==packet)outbox.removeFirst()
                     }
                     flushTyping(relay)
@@ -628,7 +650,7 @@ internal class ChatModel(app: Application) : AndroidViewModel(app) {
                 stopTyping(false)
                 showTyping(false)
                 connected=false
-                registered=false
+                registered=-1
                 failures++
                 networkStatus="Wi-Fi interrupted"
                 if(failures>=5) {

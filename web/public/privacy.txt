@@ -19,7 +19,7 @@ What others can see
 
 Your display name and public pairing information appear in invitations. Open tabs at the same site in the same browser can discover each other. Your contact can read messages and see typing and delivery signals. Compare both contact fingerprints through a different trusted channel. Recipients can keep copies.
 
-The Wi-Fi host handles encrypted packets and sees network addresses, temporary routing identifiers, traffic sizes and timing. Direct packets leave the queue after delivery acknowledgment or become unavailable after five minutes. The host briefly retains retry and rate-limit data. Diagnostic logs can include request times, routes, status codes and request identifiers. Use the independently verified local web client. It runs on your computer and accepts only delivery data from the host. Opening the Wi-Fi website directly lets its host change the code that handles your password, key and chats.
+The Wi-Fi host handles encrypted packets and sees network addresses, temporary routing identifiers, traffic sizes and timing. Direct packets leave the queue after delivery acknowledgment or become unavailable at the selected limit (five minutes by default, up to 30 days). Inactive direct registrations and associated packets expire separately. Polling counts as relay activity. Expiry does not delete your local profile or chats. The host briefly retains retry and rate-limit data. Diagnostic logs can include request times, routes, status codes and request identifiers. Use the independently verified local web client. It runs on your computer and accepts only delivery data from the host. Opening the Wi-Fi website directly lets its host change the code that handles your password, key and chats.
 
 Private groups
 
@@ -29,7 +29,7 @@ Use Settings to back up or restore messages with your password and login key. Gr
 
 Your choices
 
-Settings → Lock ends the session. Copied text can remain on the system clipboard. Exported files can be copied or synced by your device or file provider. Store them privately. No one can reset a lost password or recover a lost login key for you.
+Signed-in auto-lock defaults to Off. Enable it in Settings or use Lock before leaving your device. Settings → Lock ends the session. Copied text can remain on the system clipboard. Exported files can be copied or synced by your device or file provider. Store them privately. No one can reset a lost password or recover a lost login key for you.
 
 An optional random backup code protects a single export. Keep that code separately. There is no reset. The code is shown during export and required to import that file in Settings. It cannot unlock an account.
 
